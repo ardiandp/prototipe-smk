@@ -51,4 +51,34 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response->assertRedirect('/');
     }
+
+    public function test_inactive_user_cannot_login(): void
+    {
+        $user = User::factory()->create(['active' => false]);
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $this->assertGuest();
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHasErrors('email');
+    }
+
+    public function test_password_is_hashed_in_database(): void
+    {
+        $user = User::factory()->create();
+
+        $this->assertNotSame('password', $user->password);
+        $this->assertTrue(password_verify('password', $user->password));
+    }
+
+    public function test_guest_cannot_access_protected_route(): void
+    {
+        $response = $this->get('/dashboard');
+
+        $response->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
 }
