@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
@@ -29,14 +29,14 @@
                 <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
                     <i class="nav-icon fas fa-user"></i>
                     <p>
-                        {{ auth()->user()->name ?? 'User' }}
+                        {{ auth()->user()?->name ?? 'User' }}
                     </p>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
                     <div class="user-body">
                         <div class="row">
                             <div class="col-8 text-ellipsis">
-                                <span class="dropdown-item-text">{{ auth()->user()->name ?? 'User' }}</span>
+                                <span class="dropdown-item-text">{{ auth()->user()?->name ?? 'User' }}</span>
                             </div>
                             <div class="col-4 pr-0">
                                 <a href="{{ route('logout') }}" class="dropdown-item">
@@ -64,7 +64,7 @@
                         <img src="{{ asset('theme/adminlte/dist/img/user2-160x160.jpg') }}" class="img-circle elevation-2" alt="User Image">
                     </div>
                     <div class="info">
-                        <a href="{{ url('/profile') }}" class="d-block">{{ auth()->user()->name ?? 'User' }}</a>
+                        <a href="{{ url('/profile') }}" class="d-block">{{ auth()->user()?->name ?? 'User' }}</a>
                     </div>
                 </div>
 
@@ -83,12 +83,14 @@
                                 <p>Siswa</p>
                             </a>
                             <ul class="nav nav-treeview">
+                                @if(Route::has('students.index'))
                                 <li class="nav-item">
                                     <a href="{{ route('students.index') }}" class="nav-link">
                                         <i class="nav-icon fas fa-user"></i>
                                         <p>Data Siswa</p>
                                     </a>
                                 </li>
+                                @endif
                             </ul>
                         </li>
                         <li class="nav-item">
@@ -97,12 +99,14 @@
                                 <p>Guru</p>
                             </a>
                             <ul class="nav nav-treeview">
+                                @if(Route::has('teachers.index'))
                                 <li class="nav-item">
                                     <a href="{{ route('teachers.index') }}" class="nav-link">
                                         <i class="nav-icon fas fa-chalkboard-teacher"></i>
                                         <p>Data Guru</p>
                                     </a>
                                 </li>
+                                @endif
                             </ul>
                         </li>
                         <li class="nav-item">
@@ -111,66 +115,65 @@
                                 <p>Kelas</p>
                             </a>
                             <ul class="nav nav-treeview">
+                                @if(Route::has('classes.index'))
                                 <li class="nav-item">
                                     <a href="{{ route('classes.index') }}" class="nav-link">
                                         <i class="nav-icon fas fa-chalkboard"></i>
                                         <p>Data Kelas</p>
                                     </a>
                                 </li>
+                                @endif
                             </ul>
                         </li>
                     </ul>
-                 </ul>
-             </nav>
-         </div>
-         <!-- /.sidebar-menu -->
-     </div>
-     <!-- /.sidebar -->
- </aside>
+                </nav>
+            </div>
+            <!-- /.sidebar -->
+        </aside>
 
- <!-- Content Wrapper -->
- <div class="content-wrapper">
-     <!-- Content Header (Page header) -->
-     <section class="content-header">
-         <div class="container-fluid">
-             <div class="row mb-2">
-                 <div class="col-sm-6">
-                     <h1>{{ $pageTitle ?? 'SIM-SMK' }}</h1>
-                 </div>
-                 <div class="col-sm-6">
-                     <ol class="breadcrumb float-sm-right">
-                         <li class="breadcrumb-item"><a href="{{ url('/dashboard') }}">Home</a></li>
-                         <li class="breadcrumb-item active">{{ $pageTitle ?? 'SIM-SMK' }}</li>
-                     </ol>
-                 </div>
-             </div>
-         </div>
-     </section>
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+        <!-- Content Header (Page header) -->
+        <section class="content-header">
+            <div class="container-fluid">
+                <div class="row mb-2">
+                    <div class="col-sm-6">
+                        <h1>{{ $pageTitle ?? 'SIM-SMK' }}</h1>
+                    </div>
+                    <div class="col-sm-6">
+                        <ol class="breadcrumb float-sm-right">
+                            <li class="breadcrumb-item"><a href="{{ url('/dashboard') }}">Home</a></li>
+                            <li class="breadcrumb-item active">{{ $pageTitle ?? 'SIM-SMK' }}</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-     <!-- Main content -->
-     <section class="content">
-         <div class="container-fluid">
-             @yield('content')
-         </div>
-     </section>
-     <!-- /.content -->
- </div>
- <!-- /.content-wrapper -->
+        <!-- Main content -->
+        <section class="content">
+            <div class="container-fluid">
+                @yield('content')
+            </div>
+        </section>
+        <!-- /.content -->
+    </div>
+    <!-- /.content-wrapper -->
 
- <!-- Main Footer -->
- <footer class="main-footer">
-     <strong>Copyright &copy; 2026 <a href="https://smk.example.com">SIM-SMK</a>.</strong>
-     All rights reserved.
-     <div class="float-right d-none d-sm-block">
-         <b>Version</b> 1.0.0
-     </div>
- </footer>
+    <!-- Main Footer -->
+    <footer class="main-footer">
+        <strong>Copyright &copy; 2026 <a href="https://smk.example.com">SIM-SMK</a>.</strong>
+        All rights reserved.
+        <div class="float-right d-none d-sm-block">
+            <b>Version</b> 1.0.0
+        </div>
+    </footer>
 
- <!-- Control Sidebar -->
- <aside class="control-sidebar control-sidebar-dark">
-     <!-- Control sidebar content goes here -->
- </aside>
- <!-- /.control-sidebar -->
+    <!-- Control Sidebar -->
+    <aside class="control-sidebar control-sidebar-dark">
+        <!-- Control sidebar content goes here -->
+    </aside>
+    <!-- /.control-sidebar -->
 </div>
 <!-- ./wrapper -->
 
