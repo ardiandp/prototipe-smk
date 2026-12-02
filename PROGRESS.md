@@ -1,9 +1,9 @@
 ﻿# PROGRESS — SIM-SMK
 
 ## Status Umum
-- Proyek: Laravel 13.44.1, PHP 8.3.28, SQLite (default), Blade, Breeze Auth, AdminLTE theme (dipertahankan)
-- Branch: `main`, commit terakhir Phase 0: Task 0.4 — Baseline tests and Git (lihat `git log`)
-- Uji coba final Phase 0: `php artisan test` → 44 tests, 110 assertions, **semua lolos**
+- Proyek: Laravel 13.44.1, PHP 8.3.28, SQLite (default), Blade + Livewire, Breeze Auth, AdminLTE theme (dipertahankan)
+- Branch: `main`, commit terakhir selesai: P1-005 — RBAC navigation dan pengelolaan akses (`17f8a70`); P1-006 siap commit.
+- Uji coba final terbaru: `php artisan test` → 82 tests, 268 assertions, **semua lolos**
 - Audit Task 0.1: `docs/PROJECT_AUDIT.md`
 - Dokumen Phase 0: `docs/ADMINLTE_INTEGRATION.md`, `docs/LOCAL_SETUP.md`, `docs/GIT_BASELINE.md`
 
@@ -100,7 +100,56 @@ Perubahan yang dilakukan:
 - Seeder: `database/seeders/RolePermissionSeeder.php`
 - Tes: `tests/Unit/RbacTest.php`, `tests/Feature/RbacGateTest.php`
 
-## Langkah Selanjutnya (menunggu persetujuan)
-- P1-005 RBAC foundation: lengkapi permission-based authorization, role-aware navigation, dan halaman pengelolaan role/permission.
-- P1-006 School profile and periods: rapikan implementasi working tree, tambah route, view, validasi, seeder, dan test.
-- Implementasi modul berikutnya sesuai `TASK_BREAKDOWN` satu per satu, dengan RBAC & validasi sejak awal, factory/seeder dummy, dan tiap task wajib punya uji coba.
+## P1-005 — RBAC Navigation dan Pengelolaan Akses (DONE)
+Deliverable: roles, permissions, pivots, policies, Gate definitions, role-aware navigation, serta halaman pengelolaan user/role/permission.
+Acceptance: unauthorized route/action denied even with direct URL.
+
+Perubahan:
+- Permission slug/module ditambahkan dan didaftarkan melalui `RolePermissionSeeder`.
+- Gate permission-aware didefinisikan di `AppServiceProvider`.
+- Sidebar `resources/views/layouts/partials/navigation.blade.php` menjadi permission-aware.
+- Controller/view manajemen user, role, permission tersedia.
+- Dokumentasi: `docs/RBAC.md`.
+
+Pengujian:
+- `php artisan test --filter='RbacGateTest|RbacNavigationTest|RbacManagementTest'` → 24 tests lolos.
+- Full suite saat commit P1-005: 59 tests / 166 assertions, lolos.
+- Commit: `17f8a70`.
+
+## P1-006 — School Profile and Periods (DONE)
+Deliverable: profil sekolah tunggal, tahun ajaran, dan semester dengan RBAC, validasi, factory/seeder dummy, route, UI Blade, dan feature tests.
+Acceptance: date validation and active-period rules pass.
+
+Perubahan:
+- Model + migration: `SchoolProfile`, `AcademicYear`, `Semester`.
+- Factory/seeder dummy untuk profil sekolah, tahun ajaran historis/aktif, dan semester ganjil/genap.
+- Route dan controller:
+  - `school-profile.show/edit/update`
+  - `academic-years.*`
+  - `semesters.*`
+- View Blade berbasis AdminLTE:
+  - `resources/views/school_profiles/*`
+  - `resources/views/academic_years/*`
+  - `resources/views/semesters/*`
+- Navigasi sidebar menambahkan grup **Akademik** serta link **Profil Sekolah** sesuai permission.
+- Aturan periode akademik:
+  - nama tahun ajaran unik;
+  - rentang tanggal tahun ajaran wajib valid dan tidak overlap;
+  - hanya satu tahun ajaran aktif;
+  - tahun ajaran closed tidak boleh dihapus;
+  - tahun ajaran yang memiliki semester tidak boleh dihapus;
+  - nama semester unik per tahun ajaran;
+  - tanggal semester wajib berada dalam rentang tahun ajaran;
+  - semester aktif hanya boleh berada di tahun ajaran aktif;
+  - hanya satu semester aktif per tahun ajaran;
+  - perubahan periode closed membutuhkan permission `manage-closed-periods`.
+
+Pengujian:
+- `php artisan test --filter='SchoolProfileTest|AcademicPeriodTest'` → 23 tests / 87 assertions, lolos.
+- `php artisan test --filter='RbacNavigationTest|SchoolProfileTest|AcademicPeriodTest'` → 28 tests / 123 assertions, lolos.
+- Full suite: `php artisan test` → 82 tests / 268 assertions, lolos.
+
+## Langkah Selanjutnya
+- Commit penyelesaian P1-006.
+- Lanjut task berikutnya sesuai `07_PHASE_1_TASK_BREAKDOWN.md`: P1-007 — Student and guardian master.
+- Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

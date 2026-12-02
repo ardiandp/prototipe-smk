@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\AcademicYearController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SchoolProfileController;
+use App\Http\Controllers\SemesterController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +25,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('users', UserController::class)->only(['index', 'edit', 'update']);
     Route::resource('roles', RoleController::class)->only(['index', 'edit', 'update']);
     Route::resource('permissions', PermissionController::class)->except(['show']);
+
+    Route::get('/school-profile', [SchoolProfileController::class, 'show'])->name('school-profile.show');
+    Route::get('/school-profile/edit', [SchoolProfileController::class, 'edit'])->name('school-profile.edit');
+    Route::put('/school-profile', [SchoolProfileController::class, 'update'])->name('school-profile.update');
+
+    Route::resource('academic-years', AcademicYearController::class)->except(['show']);
+    Route::resource('semesters', SemesterController::class)->except(['show']);
 });
 
 Route::middleware('auth')->group(function () {

@@ -17,11 +17,14 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'test@example.com'],
+            ['name' => 'Test User']
+        );
 
         $this->call(RolePermissionSeeder::class);
+        $this->call(SchoolProfileSeeder::class);
+        $this->call(AcademicYearSeeder::class);
+        $this->call(SemesterSeeder::class);
     }
 }

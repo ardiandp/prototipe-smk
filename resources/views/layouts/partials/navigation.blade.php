@@ -7,6 +7,30 @@
         </li>
 
         @auth
+            @canany(['view.academic-years', 'view.semesters'])
+                <li class="nav-item {{ request()->routeIs('academic-years.*', 'semesters.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('academic-years.*', 'semesters.*') ? 'active' : '' }}">
+                        <p>Akademik <span class="nav-arrow">&#8250;</span></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        @can('view.academic-years')
+                            <li class="nav-item">
+                                <a href="{{ route('academic-years.index') }}" class="nav-link {{ request()->routeIs('academic-years.*') ? 'active' : '' }}">
+                                    <p>Tahun Ajaran</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.semesters')
+                            <li class="nav-item">
+                                <a href="{{ route('semesters.index') }}" class="nav-link {{ request()->routeIs('semesters.*') ? 'active' : '' }}">
+                                    <p>Semester</p>
+                                </a>
+                            </li>
+                        @endcan
+                    </ul>
+                </li>
+            @endcanany
+
             @can('view.users')
                 <li class="nav-item {{ request()->routeIs('users.*') ? 'menu-open' : '' }}">
                     <a href="#" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">

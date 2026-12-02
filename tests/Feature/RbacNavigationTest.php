@@ -26,6 +26,10 @@ class RbacNavigationTest extends TestCase
         $response = $this->actingAs($this->userWithRole('admin'))->get('/dashboard');
 
         $response->assertOk();
+        $response->assertSee('Akademik');
+        $response->assertSee('Tahun Ajaran');
+        $response->assertSee('Semester');
+        $response->assertSee('Profil Sekolah');
         $response->assertSee('Pengguna');
         $response->assertSee('Role');
         $response->assertSee('Permission');
@@ -36,6 +40,10 @@ class RbacNavigationTest extends TestCase
         $response = $this->actingAs($this->userWithRole('teacher'))->get('/dashboard');
 
         $response->assertOk();
+        $response->assertDontSee('Akademik');
+        $response->assertDontSee('Tahun Ajaran');
+        $response->assertDontSee('Semester');
+        $response->assertDontSee('Profil Sekolah');
         $response->assertDontSee('Daftar Pengguna');
         $response->assertDontSee('Atur Permission');
         $response->assertDontSee('Pengaturan');
@@ -53,6 +61,16 @@ class RbacNavigationTest extends TestCase
     public function test_principal_can_view_users_but_not_manage_rbac(): void
     {
         $principal = $this->userWithRole('principal');
+
+        $response = $this->actingAs($principal)->get('/dashboard');
+
+        $response->assertOk();
+        $response->assertSee('Akademik');
+        $response->assertSee('Tahun Ajaran');
+        $response->assertSee('Semester');
+        $response->assertSee('Profil Sekolah');
+        $response->assertDontSee('Role');
+        $response->assertDontSee('Permission');
 
         $this->actingAs($principal)->get('/users')->assertOk();
         $this->actingAs($principal)->get('/roles')->assertForbidden();
