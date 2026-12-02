@@ -1,0 +1,59 @@
+<nav class="mt-2" aria-label="Main navigation">
+    <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation">
+        <li class="nav-item">
+            <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <p>Dashboard</p>
+            </a>
+        </li>
+
+        @auth
+            @can('view.users')
+                <li class="nav-item {{ request()->routeIs('users.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
+                        <p>Pengguna <span class="nav-arrow">&#8250;</span></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.index') ? 'active' : '' }}">
+                                <p>Daftar Pengguna</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            @endcan
+
+            @canany(['view.school-profile', 'view.roles', 'view.permissions'])
+                <li class="nav-item {{ request()->routeIs('school-profile.*', 'roles.*', 'permissions.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('school-profile.*', 'roles.*', 'permissions.*') ? 'active' : '' }}">
+                        <p>Pengaturan <span class="nav-arrow">&#8250;</span></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        @can('view.school-profile')
+                            @if (Route::has('school-profile.show'))
+                                <li class="nav-item">
+                                    <a href="{{ route('school-profile.show') }}" class="nav-link {{ request()->routeIs('school-profile.*') ? 'active' : '' }}">
+                                        <p>Profil Sekolah</p>
+                                    </a>
+                                </li>
+                            @endif
+                        @endcan
+                        @can('view.roles')
+                            <li class="nav-item">
+                                <a href="{{ route('roles.index') }}" class="nav-link {{ request()->routeIs('roles.*') ? 'active' : '' }}">
+                                    <p>Role</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.permissions')
+                            <li class="nav-item">
+                                <a href="{{ route('permissions.index') }}" class="nav-link {{ request()->routeIs('permissions.*') ? 'active' : '' }}">
+                                    <p>Permission</p>
+                                </a>
+                            </li>
+                        @endcan
+                    </ul>
+                </li>
+            @endcanany
+        @endauth
+    </ul>
+</nav>

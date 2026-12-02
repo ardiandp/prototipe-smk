@@ -1,0 +1,69 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class RbacNavigationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function userWithRole(string $roleName): User
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $user = User::factory()->create();
+        $user->assignRole($roleName);
+
+        return $user;
+    }
+
+    public function test_admin_sees_management_navigation(): void
+    {
+        $response = $this->actingAs($this->userWithRole('admin'))->get('/dashboard');
+
+        $response->assertOk();
+        $response->assertSee('Pengguna');
+        $response->assertSee('Role');
+        $response->assertSee('Permission');
+    }
+
+    public function test_teacher_does_not_see_management_navigation(): void
+    {
+        $response = $this->actingAs($this->userWithRole('teacher'))->get('/dashboard');
+
+        $response->assertOk();
+        $response->assertDontSee('Daftar Pengguna');
+        $response->assertDontSee('Atur Permission');
+        $response->assertDontSee('Pengaturan');
+    }
+
+    public function test_teacher_cannot_access_management_urls_directly(): void
+    {
+        $teacher = $this->userWithRole('teacher');
+
+        foreach (['/users', '/roles', '/permissions'] as $url) {
+            $this->actingAs($teacher)->get($url)->assertForbidden();
+        }
+    }
+
+    public function test_principal_can_view_users_but_not_manage_rbac(): void
+    {
+        $principal = $this->userWithRole('principal');
+
+        $this->actingAs($principal)->get('/users')->assertOk();
+        $this->actingAs($principal)->get('/roles')->assertForbidden();
+        $this->actingAs($principal)->get('/permissions')->assertForbidden();
+        $this->actingAs($principal)->get('/users/'.User::factory()->create()->id.'/edit')->assertForbidden();
+    }
+
+    public function test_guest_is_redirected_from_management_urls(): void
+    {
+        $this->get('/users')->assertRedirect('/login');
+        $this->get('/roles')->assertRedirect('/login');
+        $this->get('/permissions')->assertRedirect('/login');
+    }
+}

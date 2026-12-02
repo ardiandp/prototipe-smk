@@ -25,6 +25,11 @@
                 <li class="nav-item d-none d-md-block">
                     <a href="{{ url('/') }}" class="nav-link">SIM-SMK</a>
                 </li>
+                @if (! empty($schoolProfile?->name))
+                    <li class="nav-item d-none d-lg-block">
+                        <span class="navbar-text">{{ $schoolProfile->name }}</span>
+                    </li>
+                @endif
             </ul>
 
             <ul class="navbar-nav ms-auto">
@@ -61,45 +66,7 @@
         </div>
 
         <div class="sidebar-wrapper">
-            <nav class="mt-2" aria-label="Main navigation">
-                <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation">
-                    <li class="nav-item">
-                        <a href="{{ url('/dashboard') }}" class="nav-link">
-                            <p>Dashboard</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link"><p>Siswa</p></a>
-                        <ul class="nav nav-treeview">
-                            @if (Route::has('students.index'))
-                                <li class="nav-item">
-                                    <a href="{{ route('students.index') }}" class="nav-link"><p>Data Siswa</p></a>
-                                </li>
-                            @endif
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link"><p>Guru</p></a>
-                        <ul class="nav nav-treeview">
-                            @if (Route::has('teachers.index'))
-                                <li class="nav-item">
-                                    <a href="{{ route('teachers.index') }}" class="nav-link"><p>Data Guru</p></a>
-                                </li>
-                            @endif
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link"><p>Kelas</p></a>
-                        <ul class="nav nav-treeview">
-                            @if (Route::has('classes.index'))
-                                <li class="nav-item">
-                                    <a href="{{ route('classes.index') }}" class="nav-link"><p>Data Kelas</p></a>
-                                </li>
-                            @endif
-                        </ul>
-                    </li>
-                </ul>
-            </nav>
+            @include('layouts.partials.navigation')
         </div>
     </aside>
     <!-- /.sidebar -->
@@ -126,6 +93,25 @@
 
         <div class="app-content">
             <div class="container-fluid">
+                @if (session('success'))
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <strong>Periksa kembali data berikut:</strong>
+                        <ul class="mb-0 mt-2">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                    </div>
+                @endif
+
                 @yield('content')
             </div>
         </div>

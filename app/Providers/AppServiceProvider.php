@@ -2,6 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\SchoolProfile;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +24,44 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $abilities = [
+            'view.users',
+            'create.users',
+            'update.users',
+            'delete.users',
+            'view.roles',
+            'create.roles',
+            'update.roles',
+            'delete.roles',
+            'view.permissions',
+            'create.permissions',
+            'update.permissions',
+            'delete.permissions',
+            'view.school-profile',
+            'update.school-profile',
+            'view.academic-years',
+            'create.academic-years',
+            'update.academic-years',
+            'delete.academic-years',
+            'view.semesters',
+            'create.semesters',
+            'update.semesters',
+            'delete.semesters',
+            'manage-closed-periods',
+        ];
+
+        foreach ($abilities as $ability) {
+            Gate::define($ability, fn (User $user): bool => $user->hasPermission($ability));
+        }
+
+        Gate::define('view-any-user', fn (User $user): bool => $user->hasPermission('view.users'));
+        Gate::define('manage-roles', fn (User $user): bool => $user->hasPermission('view.roles'));
+
+        View::composer('layouts.adminlte', function ($view): void {
+            $view->with(
+                'schoolProfile',
+                Schema::hasTable('school_profiles') ? SchoolProfile::query()->first() : null
+            );
+        });
     }
 }

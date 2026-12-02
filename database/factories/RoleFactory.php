@@ -19,8 +19,11 @@ class RoleFactory extends Factory
      */
     public function definition(): array
     {
+        $name = fake()->unique()->slug(2);
+
         return [
-            'name' => fake()->unique()->slug(),
+            'name' => $name,
+            'slug' => $name,
             'guard_name' => 'web',
             'description' => fake()->sentence(),
         ];

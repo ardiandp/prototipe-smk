@@ -14,8 +14,14 @@ class PermissionFactory extends Factory
      */
     public function definition(): array
     {
+        $module = fake()->randomElement(['users', 'roles', 'permissions', 'academic']);
+        $action = fake()->randomElement(['view', 'create', 'update', 'delete']);
+        $name = $action.'.'.$module.'.'.fake()->unique()->numberBetween(1, 999999);
+
         return [
-            'name' => fake()->unique()->slug(),
+            'name' => $name,
+            'slug' => $name,
+            'module' => $module,
             'guard_name' => 'web',
             'description' => fake()->sentence(),
         ];

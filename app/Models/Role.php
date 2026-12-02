@@ -11,8 +11,8 @@ class Role extends Model
 {
     use HasFactory;
 
-    #[Fillable(['name', 'guard_name', 'description'])]
-    protected $fillable = ['name', 'guard_name', 'description'];
+    #[Fillable(['name', 'slug', 'guard_name', 'description'])]
+    protected $fillable = ['name', 'slug', 'guard_name', 'description'];
 
     /**
      * Get the permissions assigned to the role.

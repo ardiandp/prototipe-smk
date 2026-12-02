@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
@@ -12,11 +13,19 @@ class RbacGateTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function userWithRole(string $roleName): User
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $user = User::factory()->create();
+        $user->assignRole($roleName);
+
+        return $user;
+    }
+
     public function test_admin_can_view_any_user(): void
     {
-        Role::factory()->create(['name' => 'admin']);
-        $admin = User::factory()->create();
-        $admin->assignRole('admin');
+        $admin = $this->userWithRole('admin');
 
         $this->actingAs($admin);
 
@@ -34,9 +43,7 @@ class RbacGateTest extends TestCase
 
     public function test_admin_can_view_any_user_profile(): void
     {
-        Role::factory()->create(['name' => 'admin']);
-        $admin = User::factory()->create();
-        $admin->assignRole('admin');
+        $admin = $this->userWithRole('admin');
         $target = User::factory()->create();
 
         $this->actingAs($admin);
@@ -46,9 +53,7 @@ class RbacGateTest extends TestCase
 
     public function test_principal_can_view_any_user_profile(): void
     {
-        Role::factory()->create(['name' => 'principal']);
-        $principal = User::factory()->create();
-        $principal->assignRole('principal');
+        $principal = $this->userWithRole('principal');
         $target = User::factory()->create();
 
         $this->actingAs($principal);
@@ -77,13 +82,32 @@ class RbacGateTest extends TestCase
 
     public function test_only_admin_can_delete_user(): void
     {
-        Role::factory()->create(['name' => 'admin']);
-        $admin = User::factory()->create();
-        $admin->assignRole('admin');
+        $admin = $this->userWithRole('admin');
         $target = User::factory()->create();
 
         $this->actingAs($admin);
 
         $this->assertTrue(Gate::allows('delete', $target));
+    }
+
+    public function test_principal_cannot_delete_user(): void
+    {
+        $principal = $this->userWithRole('principal');
+        $target = User::factory()->create();
+
+        $this->actingAs($principal);
+
+        $this->assertFalse(Gate::allows('delete', $target));
+    }
+
+    public function test_admin_can_manage_roles_and_permissions(): void
+    {
+        $admin = $this->userWithRole('admin');
+
+        $this->actingAs($admin);
+
+        $this->assertTrue(Gate::allows('viewAny', Role::class));
+        $this->assertTrue(Gate::allows('create.roles'));
+        $this->assertTrue(Gate::allows('create.permissions'));
     }
 }

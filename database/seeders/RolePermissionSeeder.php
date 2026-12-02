@@ -14,26 +14,75 @@ class RolePermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        $permissionNames = ['view.users', 'create.users', 'update.users', 'delete.users'];
+        $permissions = [
+            'view.users' => 'users',
+            'create.users' => 'users',
+            'update.users' => 'users',
+            'delete.users' => 'users',
+            'view.roles' => 'roles',
+            'create.roles' => 'roles',
+            'update.roles' => 'roles',
+            'delete.roles' => 'roles',
+            'view.permissions' => 'permissions',
+            'create.permissions' => 'permissions',
+            'update.permissions' => 'permissions',
+            'delete.permissions' => 'permissions',
+            'view.school-profile' => 'school-profiles',
+            'update.school-profile' => 'school-profiles',
+            'view.academic-years' => 'academic-years',
+            'create.academic-years' => 'academic-years',
+            'update.academic-years' => 'academic-years',
+            'delete.academic-years' => 'academic-years',
+            'view.semesters' => 'semesters',
+            'create.semesters' => 'semesters',
+            'update.semesters' => 'semesters',
+            'delete.semesters' => 'semesters',
+            'manage-closed-periods' => 'academic-periods',
+        ];
 
-        foreach ($permissionNames as $name) {
-            Permission::firstOrCreate(
+        foreach ($permissions as $name => $module) {
+            Permission::updateOrCreate(
                 ['name' => $name],
-                ['guard_name' => 'web', 'description' => 'Permission ' . $name]
+                [
+                    'slug' => $name,
+                    'module' => $module,
+                    'guard_name' => 'web',
+                    'description' => 'Permission '.$name,
+                ]
             );
         }
 
-        $allPermissions = Permission::whereIn('name', $permissionNames)->get();
+        $rolePermissions = [
+            'admin' => array_keys($permissions),
+            'principal' => [
+                'view.users',
+                'view.school-profile',
+                'view.academic-years',
+                'view.semesters',
+            ],
+            'curriculum' => [
+                'view.school-profile',
+                'view.academic-years',
+                'view.semesters',
+            ],
+            'teacher' => [],
+            'homeroom_teacher' => [],
+        ];
 
-        Role::firstOrCreate(
-            ['name' => 'admin'],
-            ['guard_name' => 'web', 'description' => 'Administrator']
-        )->permissions()->sync($allPermissions);
+        foreach ($rolePermissions as $roleName => $permissionNames) {
+            $role = Role::updateOrCreate(
+                ['name' => $roleName],
+                [
+                    'slug' => $roleName,
+                    'guard_name' => 'web',
+                    'description' => str($roleName)->replace('_', ' ')->title()->toString(),
+                ]
+            );
 
-        Role::firstOrCreate(
-            ['name' => 'principal'],
-            ['guard_name' => 'web', 'description' => 'Kepala Sekolah']
-        )->permissions()->sync([Permission::where('name', 'view.users')->first()]);
+            $role->permissions()->sync(
+                Permission::whereIn('name', $permissionNames)->pluck('id')
+            );
+        }
 
         // Assign admin role to the test user created by DatabaseSeeder
         $testUser = User::where('email', 'test@example.com')->first();
