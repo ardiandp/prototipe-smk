@@ -30,6 +30,9 @@ class RbacNavigationTest extends TestCase
         $response->assertSee('Tahun Ajaran');
         $response->assertSee('Semester');
         $response->assertSee('Profil Sekolah');
+        $response->assertSee('Kesiswaan');
+        $response->assertSee('Siswa');
+        $response->assertSee('Wali');
         $response->assertSee('Pengguna');
         $response->assertSee('Role');
         $response->assertSee('Permission');

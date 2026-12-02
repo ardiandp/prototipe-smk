@@ -82,14 +82,14 @@ class RbacManagementTest extends TestCase
         $admin = $this->userWithRole('admin');
 
         $createResponse = $this->actingAs($admin)->post(route('permissions.store'), [
-            'name' => 'view.students',
-            'module' => 'students',
-            'description' => 'Melihat data siswa',
+            'name' => 'view.library-books',
+            'module' => 'library',
+            'description' => 'Melihat daftar buku perpustakaan',
         ]);
 
         $createResponse->assertRedirect(route('permissions.index'));
 
-        $permission = Permission::where('name', 'view.students')->firstOrFail();
+        $permission = Permission::where('name', 'view.library-books')->firstOrFail();
 
         $deleteResponse = $this->actingAs($admin)->delete(route('permissions.destroy', $permission));
 

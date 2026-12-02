@@ -153,3 +153,32 @@ Pengujian:
 - Commit penyelesaian P1-006.
 - Lanjut task berikutnya sesuai `07_PHASE_1_TASK_BREAKDOWN.md`: P1-007 — Student and guardian master.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.
+
+## P1-007 — Student and Guardian Master (DONE)
+Deliverable: CRUD siswa dan wali, relasi many-to-many siswa-wali dengan penanda wali utama, status siswa, serta detail siswa.
+Acceptance: NIS unique; NISN optional unique; guardian can link multiple students.
+
+Perubahan:
+- Migration baru:
+  - `students` (NIS unik, NISN unik nullable, soft delete, status active/graduated/transferred/inactive),
+  - `guardians`,
+  - `student_guardians` (unique student_id + guardian_id, `relationship`, `is_primary`).
+- Model: `Student`, `Guardian`, `StudentGuardian` (pivot dengan cast boolean).
+- Policy: `StudentPolicy`, `GuardianPolicy`; permission baru `view/create/update/delete.students` dan `...guardians` terdaftar di Gate dan seeder.
+- Controller: `StudentController` (index dengan pencarian NIS/NISN/nama dan filter status, create/store/show/edit/update/deactivate) dan `GuardianController` (CRUD + detail siswa terhubung).
+- Route: `students.*` (termasuk `students.deactivate`) dan `guardians.*`.
+- View Blade AdminLTE: daftar/detail/form siswa dengan editor relasi wali dinamis, serta daftar/detail/form wali.
+- Sidebar grup **Kesiswaan** (Siswa, Wali) berbasis permission dan akses cepat di dashboard.
+- Factory + seeder dummy: 12 wali fiktif dan 24 siswa fiktif; tiap siswa terhubung ke 2 wali, dan setiap wali terhubung ke lebih dari satu siswa.
+- `DatabaseSeeder` diperbaiki agar seeding DB bersih reproducible (password dan `email_verified_at` pada user demo).
+
+Pengujian:
+- `php artisan test --filter='StudentGuardianTest'` → 19 tests / 94 assertions, lolos.
+- Full suite: `php artisan test` → 101 tests / 365 assertions, lolos.
+- `php artisan migrate:fresh --seed` pada SQLite berhasil; data dummy: 24 siswa, 12 wali, 48 relasi, 12 wali multi-siswa.
+- Smoke HTTP (login admin): `/students`, `/students/create`, `/students/{id}`, `/guardians`, `/guardians/create`, `/dashboard` semuanya 200 dan menu Kesiswaan tampil.
+
+## Langkah Selanjutnya
+- Commit penyelesaian P1-007.
+- Lanjut P1-008 — Teacher master sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

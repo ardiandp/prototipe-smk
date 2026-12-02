@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\AcademicYearController;
+use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SchoolProfileController;
 use App\Http\Controllers\SemesterController;
+use App\Http\Controllers\StudentController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +34,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('academic-years', AcademicYearController::class)->except(['show']);
     Route::resource('semesters', SemesterController::class)->except(['show']);
+
+    Route::patch('/students/{student}/deactivate', [StudentController::class, 'deactivate'])
+        ->name('students.deactivate');
+    Route::resource('students', StudentController::class);
+    Route::resource('guardians', GuardianController::class);
 });
 
 Route::middleware('auth')->group(function () {

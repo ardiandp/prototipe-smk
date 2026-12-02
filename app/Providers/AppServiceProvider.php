@@ -48,6 +48,14 @@ class AppServiceProvider extends ServiceProvider
             'update.semesters',
             'delete.semesters',
             'manage-closed-periods',
+            'view.students',
+            'create.students',
+            'update.students',
+            'delete.students',
+            'view.guardians',
+            'create.guardians',
+            'update.guardians',
+            'delete.guardians',
         ];
 
         foreach ($abilities as $ability) {

@@ -31,6 +31,30 @@
                 </li>
             @endcanany
 
+            @canany(['view.students', 'view.guardians'])
+                <li class="nav-item {{ request()->routeIs('students.*', 'guardians.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('students.*', 'guardians.*') ? 'active' : '' }}">
+                        <p>Kesiswaan <span class="nav-arrow">&#8250;</span></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        @can('view.students')
+                            <li class="nav-item">
+                                <a href="{{ route('students.index') }}" class="nav-link {{ request()->routeIs('students.*') ? 'active' : '' }}">
+                                    <p>Siswa</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.guardians')
+                            <li class="nav-item">
+                                <a href="{{ route('guardians.index') }}" class="nav-link {{ request()->routeIs('guardians.*') ? 'active' : '' }}">
+                                    <p>Wali</p>
+                                </a>
+                            </li>
+                        @endcan
+                    </ul>
+                </li>
+            @endcanany
+
             @can('view.users')
                 <li class="nav-item {{ request()->routeIs('users.*') ? 'menu-open' : '' }}">
                     <a href="#" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">

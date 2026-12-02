@@ -32,9 +32,19 @@
                         <a href="{{ route('academic-years.index') }}" class="btn btn-outline-primary btn-sm">Tahun Ajaran</a>
                     @endif
                 @endcan
-                @can('view.semesters')
+                    @can('view.semesters')
                     @if (Route::has('semesters.index'))
                         <a href="{{ route('semesters.index') }}" class="btn btn-outline-primary btn-sm">Semester</a>
+                    @endif
+                @endcan
+                @can('view.students')
+                    @if (Route::has('students.index'))
+                        <a href="{{ route('students.index') }}" class="btn btn-outline-primary btn-sm">Siswa</a>
+                    @endif
+                @endcan
+                @can('view.guardians')
+                    @if (Route::has('guardians.index'))
+                        <a href="{{ route('guardians.index') }}" class="btn btn-outline-secondary btn-sm">Wali</a>
                     @endif
                 @endcan
                 @can('view.school-profile')
