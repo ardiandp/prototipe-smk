@@ -12,7 +12,7 @@
 - Versi aktual: Laravel 13.44.1, PHP 8.3.28, Composer 2.10.2, Node 24.16.0, npm 11.13.0, AdminLTE 4.10.1, PHPUnit 12.5.45.
 - Tema AdminLTE (`resources/views/layouts/adminlte.blade.php`, `public/theme`) **tidak diubah/dihapus**.
 - Baseline test: 41 tests / 92 assertions lolos.
-- Temuan utama: Livewire belum terpasang; timezone masih UTC; beberapa path asset AdminLTE tidak ada; P1-006 masih berupa perubahan working tree yang belum ter-commit.
+- Temuan utama saat audit: Livewire belum terpasang; timezone masih UTC; beberapa path asset AdminLTE tidak ada; P1-006 masih berupa perubahan working tree yang belum ter-commit.
 - Status: selesai.
 
 ## Task 0.2 — AdminLTE Inspection & Integration (DONE)
@@ -49,8 +49,22 @@ Verifikasi:
 - Smoke HTTP `/test-layout`: 200, card dan asset AdminLTE hadir.
 - Commit Phase 0 hanya memasukkan deliverable task; perubahan P1-006 sengaja tetap belum ter-commit.
 
+## Task 0.5 — Livewire Integration (DONE)
+Deliverable: Livewire terpasang, terhubung ke layout AdminLTE, dan memiliki smoke test.
+Acceptance: Blade + Livewire berjalan tanpa mengganti theme atau authentication.
+
+Perubahan:
+- `livewire/livewire` v4.4.10 ditambahkan ke `composer.json` dan `composer.lock`.
+- `resources/views/layouts/adminlte.blade.php`: tambah `@livewireStyles` dan `@livewireScripts`.
+- Komponen baru: `app/Livewire/PrototypeStatus.php` + view `livewire.prototype-status`.
+- Halaman `/test-layout` menampilkan komponen Livewire.
+- Dokumentasi: `docs/LIVEWIRE_INTEGRATION.md`.
+- Test baru: `tests/Feature/LivewireIntegrationTest.php`.
+
+Pengujian: `php artisan test --filter='LivewireIntegrationTest|BaseLayoutTest'` → 4 tests, 20 assertions, lolos.
+
 ## Phase 0 — SELESAI
-Semua task 0.1–0.4 selesai. Konflik Livewire masih menunggu keputusan sebelum Phase 1 dilanjutkan.
+Semua task 0.1–0.5 selesai, termasuk resolusi konflik Livewire. Phase 1 dapat dilanjutkan.
 
 ## P1-003 — Base Layout (DONE)
 Deliverable: Blade layout menggunakan AdminLTE yang sudah ada.
@@ -87,8 +101,6 @@ Perubahan yang dilakukan:
 - Tes: `tests/Unit/RbacTest.php`, `tests/Feature/RbacGateTest.php`
 
 ## Langkah Selanjutnya (menunggu persetujuan)
-- Selesaikan konflik PRD vs repository: Livewire belum terpasang dan PRD mengharuskan Blade + Livewire.
-- Putuskan apakah Phase 0 audit lanjutan (AdminLTE, SQLite, baseline Git) perlu diselesaikan formal sebelum Phase 1, atau langsung melanjutkan task Phase 1 yang tertunda.
-- P1-005 RBAC foundation: roles, permissions, pivots, policies dan role-aware navigation (sudah ada dasarnya, perlu navigasi yang aware permission).
-- P1-006 School profile and periods: sudah ada perubahan working tree, tapi belum ter-commit dan belum punya route/test.
-- Implementasi modul sesuai `TASK_BREAKDOWN` satu per satu, dengan RBAC & validasi sejak awal, factory/seeder dummy, dan tiap task wajib punya uji coba.
+- P1-005 RBAC foundation: lengkapi permission-based authorization, role-aware navigation, dan halaman pengelolaan role/permission.
+- P1-006 School profile and periods: rapikan implementasi working tree, tambah route, view, validasi, seeder, dan test.
+- Implementasi modul berikutnya sesuai `TASK_BREAKDOWN` satu per satu, dengan RBAC & validasi sejak awal, factory/seeder dummy, dan tiap task wajib punya uji coba.

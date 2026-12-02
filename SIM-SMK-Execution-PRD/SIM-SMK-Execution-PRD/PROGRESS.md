@@ -8,6 +8,7 @@
 - [x] Task 0.2 AdminLTE inspection completed (`docs/ADMINLTE_INTEGRATION.md`).
 - [x] Task 0.3 SQLite readiness completed (`docs/LOCAL_SETUP.md`).
 - [x] Task 0.4 baseline tests and Git completed (`docs/GIT_BASELINE.md`).
+- [x] Task 0.5 Livewire integration completed (`docs/LIVEWIRE_INTEGRATION.md`).
 - [x] Phase 0 audit completed.
 - [x] Phase 1 implementation started (commit `126da45`: P1-003/P1-004; sebagian P1-005; P1-006 belum ter-commit).
 - [ ] Phase 1 acceptance passed.
@@ -48,6 +49,7 @@ Menunggu keputusan konflik Livewire. Rekomendasi: lanjutkan ke P1-005/P1-006 set
 | 2026-12-02 | P0-002 / Task 0.2 — AdminLTE inspection | Layout disesuaikan dengan AdminLTE 4.10.1; docs integrasi dibuat | `php artisan test --filter=BaseLayoutTest`: 2 passed, 12 assertions | `16a97f3` |
 | 2026-12-02 | P0-003 / Task 0.3 — SQLite readiness | FK enforcement aktif; migrate + rollback pada demo DB berhasil; docs setup dibuat | `php artisan test --filter=SqliteReadinessTest`: 3 passed, 12 assertions | `f8cf24e` |
 | 2026-12-02 | P0-004 / Task 0.4 — Baseline tests and Git | Baseline dan status Git terdokumentasi di `docs/GIT_BASELINE.md` | `php artisan test`: 44 passed, 110 assertions; smoke `/test-layout`: 200 | Task 0.4 (lihat `git log`) |
+| 2026-12-02 | P0-005 / Task 0.5 — Livewire integration | Livewire 4.4.10 terpasang dan terhubung ke layout AdminLTE | `php artisan test --filter='LivewireIntegrationTest\|BaseLayoutTest'`: 4 passed, 20 assertions | Task 0.5 (lihat `git log`) |
 
 ## Known issues
 - Livewire belum terpasang meskipun PRD menetapkan Blade + Livewire; repository memakai Blade + Breeze + Alpine.

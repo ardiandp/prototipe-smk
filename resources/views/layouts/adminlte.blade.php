@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $pageTitle ?? 'SIM-SMK Prototype' }}</title>
+    <title>@yield('title', $pageTitle ?? 'SIM-SMK Prototype')</title>
 
     <!-- Existing AdminLTE 4 theme; use one compiled stylesheet only. -->
     <link rel="stylesheet" href="{{ asset('theme/adminlte/dist/css/adminlte.min.css') }}">
+    @livewireStyles
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
 <div class="app-wrapper">
@@ -109,13 +110,13 @@
             <div class="container-fluid">
                 <div class="row">
                     <div class="col-sm-6">
-                        <h1 class="mb-0 fs-3">{{ $pageTitle ?? 'SIM-SMK' }}</h1>
+                        <h1 class="mb-0 fs-3">@yield('page_heading', $pageTitle ?? 'SIM-SMK')</h1>
                     </div>
                     <div class="col-sm-6">
                         <nav aria-label="breadcrumb">
                             <ol class="breadcrumb float-sm-end">
                                 <li class="breadcrumb-item"><a href="{{ url('/dashboard') }}">Home</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">{{ $pageTitle ?? 'SIM-SMK' }}</li>
+                                <li class="breadcrumb-item active" aria-current="page">@yield('page_heading', $pageTitle ?? 'SIM-SMK')</li>
                             </ol>
                         </nav>
                     </div>
@@ -141,5 +142,6 @@
 
 <!-- Existing AdminLTE app bundle; no demo-only scripts. -->
 <script src="{{ asset('theme/adminlte/dist/js/adminlte.min.js') }}"></script>
+@livewireScripts
 </body>
 </html>
