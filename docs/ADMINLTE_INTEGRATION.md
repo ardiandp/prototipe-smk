@@ -98,6 +98,6 @@ $php = 'C:\laragon\bin\php\8.3.28\php.exe'
 & $php artisan test --filter=BaseLayoutTest
 ```
 
-Hasil: 2 tests passed, 10 assertions (lihat `PROGRESS.md` untuk angka final setelah task selesai).
+Hasil: 2 tests passed, 12 assertions.
 
 Smoke test manual: `GET /test-layout` menampilkan card “AdminLTE Base Layout Test” menggunakan layout `layouts.adminlte` tanpa error.

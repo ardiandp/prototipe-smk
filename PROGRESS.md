@@ -2,9 +2,10 @@
 
 ## Status Umum
 - Proyek: Laravel 13.44.1, PHP 8.3.28, SQLite (default), Blade, Breeze Auth, AdminLTE theme (dipertahankan)
-- Branch: `main`, commit terakhir: `f34f72a` (Task 0.1 — Repository inventory)
-- Uji coba: `php artisan test` → 41 tests, 92 assertions, **semua lolos**
+- Branch: `main`, commit terakhir Phase 0: Task 0.4 — Baseline tests and Git (lihat `git log`)
+- Uji coba final Phase 0: `php artisan test` → 44 tests, 110 assertions, **semua lolos**
 - Audit Task 0.1: `docs/PROJECT_AUDIT.md`
+- Dokumen Phase 0: `docs/ADMINLTE_INTEGRATION.md`, `docs/LOCAL_SETUP.md`, `docs/GIT_BASELINE.md`
 
 ## Task 0.1 — Repository Inventory (Audit) — DONE
 - Struktur direktori, versi dependency, konfigurasi database, lokasi AdminLTE telah diinventarisasi.
@@ -37,6 +38,19 @@ Verifikasi:
 - `php artisan test --filter=SqliteReadinessTest` → 3 tests, 12 assertions, lolos.
 - Migrasi + rollback pada `database/database.demo.sqlite` terpisah: 16 migrasi berhasil, rollback berhasil, file demo dihapus.
 - `database/database.sqlite` yang berisi data tidak diubah.
+
+## Task 0.4 — Baseline Tests and Git (DONE)
+Deliverable: `docs/GIT_BASELINE.md`.
+Acceptance: baseline test dicatat; Git status diketahui; tidak ada perubahan tidak terkait yang hilang.
+
+Verifikasi:
+- Baseline awal: 41 tests / 92 assertions lolos.
+- Final Phase 0: 44 tests / 110 assertions lolos.
+- Smoke HTTP `/test-layout`: 200, card dan asset AdminLTE hadir.
+- Commit Phase 0 hanya memasukkan deliverable task; perubahan P1-006 sengaja tetap belum ter-commit.
+
+## Phase 0 — SELESAI
+Semua task 0.1–0.4 selesai. Konflik Livewire masih menunggu keputusan sebelum Phase 1 dilanjutkan.
 
 ## P1-003 — Base Layout (DONE)
 Deliverable: Blade layout menggunakan AdminLTE yang sudah ada.
