@@ -5,7 +5,8 @@
 - [x] Architecture corrections identified.
 - [x] Execution PRD package drafted.
 - [x] Task 0.1 repository inventory completed (`docs/PROJECT_AUDIT.md`).
-- [ ] Phase 0 audit completed (Task 0.2–0.4 masih perlu diselesaikan/formal).
+- [x] Task 0.2 AdminLTE inspection completed (`docs/ADMINLTE_INTEGRATION.md`).
+- [ ] Phase 0 audit completed (Task 0.3–0.4 masih perlu diselesaikan/formal).
 - [x] Phase 1 implementation started (commit `126da45`: P1-003/P1-004; sebagian P1-005; P1-006 belum ter-commit).
 - [ ] Phase 1 acceptance passed.
 - [ ] Phase 2 implementation started.
@@ -41,7 +42,8 @@ Menunggu persetujuan setelah P0-001 / Task 0.1 — Repository inventory. Rekomen
 ## Task log
 | Date | Task | Result | Test | Commit |
 |---|---|---|---|---|
-| 2026-12-02 | P0-001 / Task 0.1 — Repository inventory | Audit ditulis di `docs/PROJECT_AUDIT.md`; tidak ada file existing ditimpa | `php artisan test`: 41 passed, 92 assertions | `6728cb0` |
+| 2026-12-02 | P0-001 / Task 0.1 — Repository inventory | Audit ditulis di `docs/PROJECT_AUDIT.md`; tidak ada file existing ditimpa | `php artisan test`: 41 passed, 92 assertions | `eb3fb12` |
+| 2026-12-02 | P0-002 / Task 0.2 — AdminLTE inspection | Layout disesuaikan dengan AdminLTE 4.10.1; docs integrasi dibuat | `php artisan test --filter=BaseLayoutTest`: 2 passed, 12 assertions | pending |
 
 ## Known issues
 - Livewire belum terpasang meskipun PRD menetapkan Blade + Livewire; repository memakai Blade + Breeze + Alpine.

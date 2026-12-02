@@ -12,7 +12,18 @@
 - Tema AdminLTE (`resources/views/layouts/adminlte.blade.php`, `public/theme`) **tidak diubah/dihapus**.
 - Baseline test: 41 tests / 92 assertions lolos.
 - Temuan utama: Livewire belum terpasang; timezone masih UTC; beberapa path asset AdminLTE tidak ada; P1-006 masih berupa perubahan working tree yang belum ter-commit.
-- Status: menunggu persetujuan untuk melanjutkan implementasi sesuai `AGENTS.md`.
+- Status: selesai.
+
+## Task 0.2 — AdminLTE Inspection & Integration (DONE)
+Deliverable: `docs/ADMINLTE_INTEGRATION.md`.
+Acceptance: halaman uji memakai theme existing; tidak ada theme kedua; asset tidak diduplikasi.
+
+Perubahan:
+- `resources/views/layouts/adminlte.blade.php` dikonversi ke struktur AdminLTE 4.10.1.
+- Asset rusak/usang dihapus: skin v3, JS demo, duplikasi `adminlte.css`.
+- Logout diubah ke form POST + CSRF; layout tetap guest-safe.
+
+Pengujian: `php artisan test --filter=BaseLayoutTest` → 2 tests, 12 assertions, lolos.
 
 ## P1-003 — Base Layout (DONE)
 Deliverable: Blade layout menggunakan AdminLTE yang sudah ada.
