@@ -25,6 +25,19 @@ Perubahan:
 
 Pengujian: `php artisan test --filter=BaseLayoutTest` → 2 tests, 12 assertions, lolos.
 
+## Task 0.3 — SQLite Readiness (DONE)
+Deliverable: `docs/LOCAL_SETUP.md`.
+Acceptance: koneksi SQLite berhasil; migration kosong dan rollback berhasil; foreign key invalid ditolak; konfigurasi tercatat.
+
+Perubahan:
+- `.env.example`: tambah `DB_FOREIGN_KEYS=true`.
+- Test baru: `tests/Feature/SqliteReadinessTest.php`.
+
+Verifikasi:
+- `php artisan test --filter=SqliteReadinessTest` → 3 tests, 12 assertions, lolos.
+- Migrasi + rollback pada `database/database.demo.sqlite` terpisah: 16 migrasi berhasil, rollback berhasil, file demo dihapus.
+- `database/database.sqlite` yang berisi data tidak diubah.
+
 ## P1-003 — Base Layout (DONE)
 Deliverable: Blade layout menggunakan AdminLTE yang sudah ada.
 Acceptance: halaman test render responsif; tidak ada penggantian theme.
