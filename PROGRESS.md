@@ -2,12 +2,17 @@
 
 ## Status Umum
 - Proyek: Laravel 13.44.1, PHP 8.3.28, SQLite (default), Blade, Breeze Auth, AdminLTE theme (dipertahankan)
-- Branch: `main`, commit terakhir: `e307087` (first commit)
+- Branch: `main`, commit terakhir: `f34f72a` (Task 0.1 — Repository inventory)
 - Uji coba: `php artisan test` → 41 tests, 92 assertions, **semua lolos**
+- Audit Task 0.1: `docs/PROJECT_AUDIT.md`
 
-## Task 0.1 — Repository Inventory (Audit)
+## Task 0.1 — Repository Inventory (Audit) — DONE
 - Struktur direktori, versi dependency, konfigurasi database, lokasi AdminLTE telah diinventarisasi.
+- Versi aktual: Laravel 13.44.1, PHP 8.3.28, Composer 2.10.2, Node 24.16.0, npm 11.13.0, AdminLTE 4.10.1, PHPUnit 12.5.45.
 - Tema AdminLTE (`resources/views/layouts/adminlte.blade.php`, `public/theme`) **tidak diubah/dihapus**.
+- Baseline test: 41 tests / 92 assertions lolos.
+- Temuan utama: Livewire belum terpasang; timezone masih UTC; beberapa path asset AdminLTE tidak ada; P1-006 masih berupa perubahan working tree yang belum ter-commit.
+- Status: menunggu persetujuan untuk melanjutkan implementasi sesuai `AGENTS.md`.
 
 ## P1-003 — Base Layout (DONE)
 Deliverable: Blade layout menggunakan AdminLTE yang sudah ada.
@@ -43,7 +48,9 @@ Perubahan yang dilakukan:
 - Seeder: `database/seeders/RolePermissionSeeder.php`
 - Tes: `tests/Unit/RbacTest.php`, `tests/Feature/RbacGateTest.php`
 
-## Langkah Selanjutnya (menunggu arahan)
-- P1-005 RBAC foundation: roles, permissions, pivots, policies dan role-aware navigation (sudah ada dasarnya, perlu navigasi yang aware permission)
-- P1-006 School profile and periods: school profile, academic years and semesters
+## Langkah Selanjutnya (menunggu persetujuan)
+- Selesaikan konflik PRD vs repository: Livewire belum terpasang dan PRD mengharuskan Blade + Livewire.
+- Putuskan apakah Phase 0 audit lanjutan (AdminLTE, SQLite, baseline Git) perlu diselesaikan formal sebelum Phase 1, atau langsung melanjutkan task Phase 1 yang tertunda.
+- P1-005 RBAC foundation: roles, permissions, pivots, policies dan role-aware navigation (sudah ada dasarnya, perlu navigasi yang aware permission).
+- P1-006 School profile and periods: sudah ada perubahan working tree, tapi belum ter-commit dan belum punya route/test.
 - Implementasi modul sesuai `TASK_BREAKDOWN` satu per satu, dengan RBAC & validasi sejak awal, factory/seeder dummy, dan tiap task wajib punya uji coba.

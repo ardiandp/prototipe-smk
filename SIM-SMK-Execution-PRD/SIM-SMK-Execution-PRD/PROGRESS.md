@@ -4,8 +4,9 @@
 - [x] Product scope agreed.
 - [x] Architecture corrections identified.
 - [x] Execution PRD package drafted.
-- [ ] Phase 0 audit completed.
-- [ ] Phase 1 implementation started.
+- [x] Task 0.1 repository inventory completed (`docs/PROJECT_AUDIT.md`).
+- [ ] Phase 0 audit completed (Task 0.2–0.4 masih perlu diselesaikan/formal).
+- [x] Phase 1 implementation started (commit `126da45`: P1-003/P1-004; sebagian P1-005; P1-006 belum ter-commit).
 - [ ] Phase 1 acceptance passed.
 - [ ] Phase 2 implementation started.
 - [ ] Phase 2 acceptance passed.
@@ -17,7 +18,7 @@
 Phase 0 — Project Audit & Setup.
 
 ## Current active task
-P0-001 / Task 0.1 — Repository inventory.
+Menunggu persetujuan setelah P0-001 / Task 0.1 — Repository inventory. Rekomendasi: selesaikan konflik Livewire dan lanjutkan ke P1-005/P1-006 sesuai keputusan pemilik proyek.
 
 ## Decision log
 | Decision | Value |
@@ -40,9 +41,10 @@ P0-001 / Task 0.1 — Repository inventory.
 ## Task log
 | Date | Task | Result | Test | Commit |
 |---|---|---|---|---|
-| - | - | - | - | - |
+| 2026-12-02 | P0-001 / Task 0.1 — Repository inventory | Audit ditulis di `docs/PROJECT_AUDIT.md`; tidak ada file existing ditimpa | `php artisan test`: 41 passed, 92 assertions | `6728cb0` |
 
 ## Known issues
-- Repository and AdminLTE paths have not yet been inspected.
-- Exact installed Livewire/AdminLTE versions must be confirmed during Phase 0.
-- Do not assume any package or UI component is installed until inspected.
+- Livewire belum terpasang meskipun PRD menetapkan Blade + Livewire; repository memakai Blade + Breeze + Alpine.
+- AdminLTE terpasang versi 4.10.1, tetapi layout memakai beberapa pola/path AdminLTE 3 yang tidak tersedia.
+- Timezone aplikasi masih UTC, sedangkan PRD meminta Asia/Jakarta.
+- Pekerjaan P1-006 ada di working tree tetapi belum ter-commit, belum punya route dan feature test.
