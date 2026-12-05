@@ -55,6 +55,21 @@
                 </li>
             @endcanany
 
+            @can('view.teachers')
+                <li class="nav-item {{ request()->routeIs('teachers.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('teachers.*') ? 'active' : '' }}">
+                        <p>Kepegawaian <span class="nav-arrow">&#8250;</span></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="{{ route('teachers.index') }}" class="nav-link {{ request()->routeIs('teachers.*') ? 'active' : '' }}">
+                                <p>Guru</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            @endcan
+
             @can('view.users')
                 <li class="nav-item {{ request()->routeIs('users.*') ? 'menu-open' : '' }}">
                     <a href="#" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">

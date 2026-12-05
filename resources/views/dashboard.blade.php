@@ -47,6 +47,11 @@
                         <a href="{{ route('guardians.index') }}" class="btn btn-outline-secondary btn-sm">Wali</a>
                     @endif
                 @endcan
+                @can('view.teachers')
+                    @if (Route::has('teachers.index'))
+                        <a href="{{ route('teachers.index') }}" class="btn btn-outline-primary btn-sm">Guru</a>
+                    @endif
+                @endcan
                 @can('view.school-profile')
                     @if (Route::has('school-profile.show'))
                         <a href="{{ route('school-profile.show') }}" class="btn btn-outline-secondary btn-sm">Profil Sekolah</a>

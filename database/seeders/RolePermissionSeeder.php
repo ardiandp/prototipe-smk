@@ -46,6 +46,10 @@ class RolePermissionSeeder extends Seeder
             'create.guardians' => 'guardians',
             'update.guardians' => 'guardians',
             'delete.guardians' => 'guardians',
+            'view.teachers' => 'teachers',
+            'create.teachers' => 'teachers',
+            'update.teachers' => 'teachers',
+            'delete.teachers' => 'teachers',
         ];
 
         foreach ($permissions as $name => $module) {
@@ -69,6 +73,7 @@ class RolePermissionSeeder extends Seeder
                 'view.semesters',
                 'view.students',
                 'view.guardians',
+                'view.teachers',
             ],
             'curriculum' => [
                 'view.school-profile',

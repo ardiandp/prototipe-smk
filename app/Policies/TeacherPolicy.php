@@ -4,63 +4,48 @@ namespace App\Policies;
 
 use App\Models\Teacher;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class TeacherPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
+    /** Determine whether the user can list teachers. */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $user->hasPermission('view.teachers');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
+    /** Determine whether the user can view a teacher. */
     public function view(User $user, Teacher $teacher): bool
     {
-        return false;
+        return $user->hasPermission('view.teachers');
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
+    /** Determine whether the user can create teachers. */
     public function create(User $user): bool
     {
-        return false;
+        return $user->hasPermission('create.teachers');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
+    /** Determine whether the user can update a teacher. */
     public function update(User $user, Teacher $teacher): bool
     {
-        return false;
+        return $user->hasPermission('update.teachers');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
+    /** Determine whether the user can delete a teacher. */
     public function delete(User $user, Teacher $teacher): bool
     {
-        return false;
+        return $user->hasPermission('delete.teachers');
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
+    /** Determine whether the user can restore a teacher. */
     public function restore(User $user, Teacher $teacher): bool
     {
-        return false;
+        return $user->hasPermission('delete.teachers');
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
+    /** Determine whether the user can permanently delete a teacher. */
     public function forceDelete(User $user, Teacher $teacher): bool
     {
-        return false;
+        return $user->hasPermission('delete.teachers');
     }
 }

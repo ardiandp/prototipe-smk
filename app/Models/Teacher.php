@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Teacher extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    public const STATUSES = ['active', 'inactive'];
+
+    #[Fillable([
+        'user_id',
+        'employee_number',
+        'nuptk',
+        'full_name',
+        'phone',
+        'email',
+        'status',
+    ])]
+    protected $fillable = [
+        'user_id',
+        'employee_number',
+        'nuptk',
+        'full_name',
+        'phone',
+        'email',
+        'status',
+    ];
+
+    /** Get the user account linked to the teacher. */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** Determine whether the teacher may receive a new normal assignment. */
+    public function isAssignable(): bool
+    {
+        return $this->status === 'active';
+    }
+
+    /** Limit the query to active teachers. */
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'active');
+    }
+}

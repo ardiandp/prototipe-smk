@@ -182,3 +182,28 @@ Pengujian:
 - Commit penyelesaian P1-007.
 - Lanjut P1-008 — Teacher master sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.
+
+## P1-008 — Teacher Master (DONE)
+Deliverable: CRUD guru dengan nomor pegawai opsional unik, status aktif/nonaktif, relasi akun user opsional, pencarian, filter status, dan detail.
+Acceptance: unique employee number when supplied; inactive teacher cannot receive normal assignment.
+
+Perubahan:
+- Migration `teachers`: `user_id` unik nullable, `employee_number` unik nullable, `nuptk`, `full_name`, `phone`, `email`, `status`, soft delete.
+- Model `Teacher` dengan konstanta `STATUSES`, relasi `user()`, scope `active()`, dan `isAssignable()` sebagai penanda kelayakan penugasan.
+- `TeacherPolicy` diaktifkan: permission `view/create/update/delete.teachers`; permission baru terdaftar di Gate dan `RolePermissionSeeder`.
+- `TeacherController`: index dengan pencarian nomor pegawai/nama dan filter status, create/store/show/edit/update, serta aksi `deactivate`.
+- Route `teachers.*` termasuk `teachers.deactivate`.
+- View Blade AdminLTE: daftar, detail (dengan placeholder ringkasan penugasan), form tambah/ubah tanpa field password.
+- Sidebar grup **Kepegawaian → Guru** berbasis permission dan akses cepat di dashboard.
+- `TeacherFactory` (state `inactive()` dan `withoutEmployeeNumber()`) serta `TeacherSeeder` dengan 18 guru fiktif (16 aktif, 2 nonaktif).
+
+Pengujian:
+- `php artisan test --filter='TeacherMasterTest'` → 12 tests / 56 assertions, lolos.
+- Full suite: `php artisan test` → 113 tests / 423 assertions, lolos.
+- `php artisan migrate:fresh --seed` pada SQLite berhasil; data guru: 18 total, 16 aktif, 2 nonaktif.
+- Smoke HTTP (login admin): `/teachers`, `/teachers/create`, `/teachers/{id}`, `/dashboard` semuanya 200 dan menu Kepegawaian tampil.
+
+## Langkah Selanjutnya
+- Commit penyelesaian P1-008.
+- Lanjut P1-009 — Academic organization sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

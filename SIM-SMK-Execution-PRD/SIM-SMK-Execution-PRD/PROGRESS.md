@@ -10,7 +10,7 @@
 - [x] Task 0.4 baseline tests and Git completed (`docs/GIT_BASELINE.md`).
 - [x] Task 0.5 Livewire integration completed (`docs/LIVEWIRE_INTEGRATION.md`).
 - [x] Phase 0 audit completed.
-- [x] Phase 1 implementation started (P1-003/P1-004 completed; P1-005 committed `17f8a70`; P1-006 committed `9106687`; P1-007 completed and ready to commit).
+- [x] Phase 1 implementation started (P1-003/P1-004 completed; P1-005 committed `17f8a70`; P1-006 committed `9106687`; P1-007 committed `e0603c8`; P1-008 completed and ready to commit).
 - [ ] Phase 1 acceptance passed.
 - [ ] Phase 2 implementation started.
 - [ ] Phase 2 acceptance passed.
@@ -19,10 +19,10 @@
 - [ ] Phase 4 readiness passed.
 
 ## Current active phase
-Phase 1 — Academic Foundation (P1-007 selesai; siap lanjut P1-008 setelah commit).
+Phase 1 — Academic Foundation (P1-008 selesai; siap lanjut P1-009 setelah commit).
 
 ## Current active task
-P1-007 — Student and guardian master selesai; berikutnya P1-008 — Teacher master.
+P1-008 — Teacher master selesai; berikutnya P1-009 — Academic organization.
 
 ## Decision log
 | Decision | Value |
