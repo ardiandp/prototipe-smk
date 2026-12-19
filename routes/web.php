@@ -52,4 +52,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+Route::middleware('auth')->group(function () {
+    Route::get('/portal', function () {
+        return view('portal.dashboard');
+    })->name('portal.dashboard');
+
+    Route::get('/portal/students', [StudentController::class, 'index'])->name('portal.students');
+    Route::get('/portal/students/{student}', [StudentController::class, 'show'])->name('portal.students.show');
+});
+
 require __DIR__.'/auth.php';
