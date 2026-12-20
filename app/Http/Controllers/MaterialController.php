@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Material;
-use App\Models\WorkOrder;
+use App\Models\MaterialAttachment;
+use App\Models\MaterialCirculation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -26,6 +27,7 @@ class MaterialController extends Controller
                 });
             })
             ->when(in_array($status, ['available', 'low_stock'], true), fn ($query) => $query->where('current_stock', '<=', 5))
+            ->with(['ledgerEntries', 'attachments', 'circulationItems'])
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString();
@@ -48,7 +50,21 @@ class MaterialController extends Controller
 
         $validated = $this->validateMaterial($request);
 
-        Material::create($validated);
+        $material = Material::create($validated);
+
+        // Handle file uploads if any
+        if ($request->hasFile('attachments')) {
+            foreach ($request->file('attachments') as $file) {
+                $path = $file->store('material_attachments', 'public');
+                MaterialAttachment::create([
+                    'material_id' => $material->id,
+                    'filename' => $file->getClientOriginalName(),
+                    'file_path' => $path,
+                    'description' => $request->input('attachment_desc.' . $file->getClientOriginalName(), ''),
+                    'uploaded_by' => auth()->id(),
+                ]);
+            }
+        }
 
         return redirect()->route('materials.index')
             ->with('success', 'Bahan berhasil ditambahkan.');
@@ -59,7 +75,7 @@ class MaterialController extends Controller
     {
         abort_unless(Gate::allows('view.materials'), 403);
 
-        $material->load('ledgerEntries');
+        $material->load(['ledgerEntries', 'attachments', 'circulationItems']);
 
         return view('materials.show', compact('material'));
     }
@@ -85,4 +101,4 @@ class MaterialController extends Controller
             ->with('success', 'Bahan berhasil diperbarui.');
     }
 
-    /**\n     * Validate a material payload.\n     */\n    private function validateMaterial(Request $request, ?Material $material = null): array\n    {\n        return $request->validate([\n            'name' => ['required', 'string', 'max:255'],\n            'code' => ['required', 'string', 'max:50', 'unique:materials,code,' . $material?->getKey()],\n            'unit' => ['required', 'string', 'max:20'],\n            'current_stock' => ['nullable', 'integer', 'min:0'],\n            'minimum_stock' => ['nullable', 'integer', 'min:0'],\n            'description' => ['nullable', 'string'],\n        ]);\n    }\n}
+    /**\n     * Validate a material payload.\n     */\n    private function validateMaterial(Request $request, ?Material $material = null): array\n    {\n        return $request->validate([\n            'name' => ['required', 'string', 'max:255'],\n            'code' => ['required', 'string', 'max:50', 'unique:materials,code,' . $material?->getKey()],\n            'unit' => ['required', 'string', 'max:20'],\n            'current_stock' => ['nullable', 'integer', 'min:0'],\n            'minimum_stock' => ['nullable', 'integer', 'min:0'],\n            'description' => ['nullable', 'string'],\n            'attachments' => ['nullable', 'array'],\n        ]);\n    }\n}
