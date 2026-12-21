@@ -6,5 +6,6 @@
 2026-12-04 | P2-03 — Assignments & Submissions | Completed | Pending | Pending|
 2026-12-04 | P2-04 — Assessment Components | Completed | Pending | Pending|
 2026-12-04 | P2-05 — Report Card Snapshot | Completed | Pending | Pending|
+2026-12-04 | P2-06 — Teaching Journals | Completed | Pending | Pending|
 ## Known issues
 | | | | |
