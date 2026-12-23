@@ -91,6 +91,28 @@ Pengujian:
 - `php artisan migrate:fresh --seed` SQLite berhasil; 22 enrollment aktif tersebar di 9 kelas.
 - `vendor/bin/pint --dirty --format agent` lolos.
 
+## P1-013 - Homeroom assignment (DONE)
+
+Deliverable: penugasan guru sebagai wali kelas per kelas dan tahun ajaran.
+Acceptance: penugasan wali kelas aktif yang beririsan ditolak.
+
+Perubahan:
+- Migration `class_homeroom_assignments` dengan FK `teacher_id`, `class_id`, `academic_year_id` (`restrictOnDelete()`), `start_date`, `end_date` (nullable), `status`, timestamps, serta indeks kelas/tahun ajaran/status dan guru/tahun ajaran/status.
+- Model `ClassHomeroomAssignment` dengan status `active/completed/cancelled`, relasi `teacher`, `schoolClass`, `academicYear`, dan scope `active()`; relasi balik `Teacher::homeroomAssignments()`, `SchoolClass::homeroomAssignments()`, dan `AcademicYear::homeroomAssignments()`.
+- `HomeroomAssignmentController` dengan daftar (pencarian guru/kelas, filter tahun ajaran, kelas, guru, status), CRUD, detail dengan riwayat penugasan kelas, serta validasi FK, tanggal, guru/kelas aktif, dan penolakan overlap aktif.
+- Aturan overlap: dalam tahun ajaran yang sama, satu kelas hanya boleh memiliki satu wali kelas aktif dan satu guru hanya boleh menjadi wali kelas aktif pada satu kelas untuk periode tanggal yang beririsan (termasuk periode terbuka `end_date` null).
+- Route `homeroom-assignments.*`; permission `view/create/update/delete.homeroom-assignments` terdaftar di `RolePermissionSeeder` dan `AppServiceProvider` (admin penuh, principal/curriculum hanya view, teacher/homeroom_teacher ditolak).
+- View Blade AdminLTE `homeroom_assignments.*` (daftar, form tambah/ubah, form cek penugasan aktif + peringatan overlap, detail + riwayat) dan menu **Wali Kelas** pada sidebar grup **Akademik**.
+- Proteksi hapus kelas dan tahun ajaran yang masih direferensikan penugasan wali kelas, serta pembersihan penugasan pada `TeacherSeeder`.
+- Factory `ClassHomeroomAssignmentFactory`, `HomeroomAssignmentSeeder` (9 penugasan aktif untuk 9 kelas aktif pada tahun ajaran aktif), terdaftar di `DatabaseSeeder`.
+
+Pengujian:
+- `php artisan test --filter='HomeroomAssignmentTest'` -> 15 tests / 181 assertions, lolos.
+- `php artisan test --filter='RbacNavigationTest'` -> 5 tests / 63 assertions, lolos.
+- Full suite: `php artisan test` -> 178 tests / 1300 assertions, lolos.
+- `php artisan migrate:fresh --seed` SQLite berhasil; 9 penugasan wali kelas aktif.
+- `vendor/bin/pint --dirty --format agent` lolos.
+
 ## Langkah Selanjutnya
-- Lanjut P1-013 - Homeroom assignment sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Lanjut P1-014 - Teacher assignment sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

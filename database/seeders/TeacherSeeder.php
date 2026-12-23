@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\ClassHomeroomAssignment;
 use App\Models\Teacher;
 use Illuminate\Database\Seeder;
 
@@ -12,6 +13,8 @@ class TeacherSeeder extends Seeder
      */
     public function run(): void
     {
+        ClassHomeroomAssignment::query()->delete();
+
         Teacher::query()->withTrashed()->forceDelete();
 
         Teacher::factory()

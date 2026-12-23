@@ -10,7 +10,7 @@
 - [x] Task 0.4 baseline tests and Git completed (`docs/GIT_BASELINE.md`).
 - [x] Task 0.5 Livewire integration completed (`docs/LIVEWIRE_INTEGRATION.md`).
 - [x] Phase 0 audit completed.
-- [x] Phase 1 implementation started (P1-003/P1-004 completed; P1-005 committed `17f8a70`; P1-006 committed `9106687`; P1-007 committed `e0603c8`; P1-008/P1-009/P1-010/P1-011/P1-012 selesai dan di-commit per task).
+- [x] Phase 1 implementation started (P1-003/P1-004 completed; P1-005 committed `17f8a70`; P1-006 committed `9106687`; P1-007 committed `e0603c8`; P1-008/P1-009/P1-010/P1-011/P1-012/P1-013 selesai dan di-commit per task).
 - [ ] Phase 1 acceptance passed.
 - [ ] Phase 2 implementation started.
 - [ ] Phase 2 acceptance passed.
@@ -19,10 +19,10 @@
 - [ ] Phase 4 readiness passed.
 
 ## Current active phase
-Phase 1 - Academic Foundation (P1-012 selesai; siap lanjut P1-013 setelah commit).
+Phase 1 - Academic Foundation (P1-013 selesai; siap lanjut P1-014 setelah commit).
 
 ## Current active task
-P1-012 - Student enrollment selesai; berikutnya P1-013 - Homeroom assignment.
+P1-013 - Homeroom assignment selesai; berikutnya P1-014 - Teacher assignment.
 
 ## Decision log
 | Decision | Value |
@@ -57,7 +57,8 @@ P1-012 - Student enrollment selesai; berikutnya P1-013 - Homeroom assignment.
 | 2026-12-23 | P1-009 — Academic organization | CRUD jurusan, kompetensi keahlian, tingkat, kelas/rombel, dan ruang; validasi FK; proteksi hapus master tereferensi + deaktivasi; permission, navigasi Master Data, factory/seeder dummy | `php artisan test --filter='AcademicOrganizationTest'`: 12 passed, 164 assertions; full suite 127 passed, 608 assertions | `8334786` |
 | 2026-12-23 | P1-010 - Subject master | CRUD mata pelajaran, pengelompokan mapel, kode unik, status aktif/nonaktif, deaktivasi, proteksi hapus jika direferensikan kurikulum, permission, navigasi, factory/seeder 26 mapel | `php artisan test --filter='SubjectMasterTest'`: 8 passed, 89 assertions; full suite 135 passed, 699 assertions | P1-010 (lihat `git log`) |
 | 2026-12-23 | P1-011 - Curriculum mapping | CRUD kurikulum dan mapping mata pelajaran, validasi jam mingguan, pencegahan mapping duplikat (validasi + unique constraint), validasi FK, proteksi tingkat pendidikan tereferensi, permission, navigasi, factory/seeder | `php artisan test --filter='CurriculumMappingTest'`: 11 passed, 183 assertions; full suite 146 passed, 888 assertions | P1-011 (lihat `git log`) |
-| 2026-12-23 | P1-012 - Student enrollment | CRUD enrollment, riwayat, transfer tanpa menimpa riwayat, penolakan overlap aktif, validasi FK/tanggal/semester, permission, navigasi, riwayat di detail siswa, factory/seeder 22 enrollment | `php artisan test --filter='StudentEnrollmentTest'`: 17 passed, 225 assertions; full suite 163 passed, 1116 assertions | P1-012 (lihat `git log`) |
+| 2026-12-23 | P1-012 - Student enrollment | CRUD enrollment, riwayat, transfer tanpa menimpa riwayat, penolakan overlap aktif, validasi FK/tanggal/semester, permission, navigasi, riwayat di detail siswa, factory/seeder 22 enrollment | `php artisan test --filter='StudentEnrollmentTest'`: 17 passed, 225 assertions; full suite 163 passed, 1116 assertions | `52b9e2b` |
+| 2026-12-23 | P1-013 - Homeroom assignment | CRUD penugasan wali kelas per kelas/tahun ajaran, riwayat, penolakan overlap aktif untuk kelas maupun guru, validasi FK/tanggal/aktif, permission, navigasi, proteksi hapus master, factory/seeder 9 penugasan | `php artisan test --filter='HomeroomAssignmentTest'`: 15 passed, 181 assertions; full suite 178 passed, 1300 assertions | P1-013 (lihat `git log`) |
 
 ## Known issues
 - Livewire sudah terpasang (`livewire/livewire` v4.4.10) dan terhubung ke layout AdminLTE.

@@ -10,6 +10,7 @@ use App\Http\Controllers\CurriculumSubjectController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EducationLevelController;
 use App\Http\Controllers\GuardianController;
+use App\Http\Controllers\HomeroomAssignmentController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
@@ -84,6 +85,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/class-enrollments/{classEnrollment}/transfer', [ClassEnrollmentController::class, 'transfer'])
         ->name('class-enrollments.transfer.store');
     Route::resource('class-enrollments', ClassEnrollmentController::class);
+    Route::resource('homeroom-assignments', HomeroomAssignmentController::class);
 });
 
 Route::middleware('auth')->group(function () {

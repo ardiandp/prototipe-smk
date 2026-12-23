@@ -59,9 +59,9 @@
                 </li>
             @endcanany
 
-            @canany(['view.academic-years', 'view.semesters', 'view.curricula', 'view.curriculum-subjects', 'view.class-enrollments'])
-                <li class="nav-item {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*', 'class-enrollments.*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*', 'class-enrollments.*') ? 'active' : '' }}">
+            @canany(['view.academic-years', 'view.semesters', 'view.curricula', 'view.curriculum-subjects', 'view.class-enrollments', 'view.homeroom-assignments'])
+                <li class="nav-item {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*', 'class-enrollments.*', 'homeroom-assignments.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*', 'class-enrollments.*', 'homeroom-assignments.*') ? 'active' : '' }}">
                         <p>Akademik <span class="nav-arrow">&#8250;</span></p>
                     </a>
                     <ul class="nav nav-treeview">
@@ -97,6 +97,13 @@
                             <li class="nav-item">
                                 <a href="{{ route('class-enrollments.index') }}" class="nav-link {{ request()->routeIs('class-enrollments.*') ? 'active' : '' }}">
                                     <p>Enrollment Siswa</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.homeroom-assignments')
+                            <li class="nav-item">
+                                <a href="{{ route('homeroom-assignments.index') }}" class="nav-link {{ request()->routeIs('homeroom-assignments.*') ? 'active' : '' }}">
+                                    <p>Wali Kelas</p>
                                 </a>
                             </li>
                         @endcan
