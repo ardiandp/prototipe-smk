@@ -114,6 +114,12 @@ class SemesterController extends Controller
             ]);
         }
 
+        if ($semester->teacherAssignments()->exists()) {
+            return back()->withErrors([
+                'semester' => 'Semester masih direferensikan oleh penugasan guru dan tidak dapat dihapus.',
+            ]);
+        }
+
         $semester->delete();
 
         return redirect()->route('semesters.index')

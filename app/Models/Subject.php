@@ -35,6 +35,12 @@ class Subject extends Model
         return $this->hasMany(CurriculumSubject::class);
     }
 
+    /** Get the teaching assignments for this subject. */
+    public function teacherAssignments(): HasMany
+    {
+        return $this->hasMany(TeacherAssignment::class);
+    }
+
     /** Limit the query to active subjects. */
     public function scopeActive($query)
     {

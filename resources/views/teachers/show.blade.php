@@ -41,13 +41,52 @@
         </div>
 
         <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">Ringkasan Penugasan</h3>
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0">Ringkasan Penugasan</h3>
+                <div class="small text-muted">
+                    Penugasan aktif: <span class="fw-semibold">{{ $activeAssignmentCount }}</span>
+                    &middot;
+                    Total jam/minggu: <span class="fw-semibold">{{ $activeAllocatedHours }}</span>
+                </div>
             </div>
-            <div class="card-body">
-                <p class="text-muted mb-0">
-                    Penugasan mengajar akan tampil di sini setelah modul penugasan guru (P1-014) tersedia.
-                </p>
+            <div class="card-body table-responsive p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mata Pelajaran</th>
+                            <th>Kelas</th>
+                            <th>Tahun Ajaran / Semester</th>
+                            <th class="text-center">Jam/Minggu</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($teacher->teacherAssignments as $assignment)
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ $assignment->subject?->name ?? '-' }}</div>
+                                    <div class="small text-muted font-monospace">{{ $assignment->subject?->code ?? '-' }}</div>
+                                </td>
+                                <td>{{ $assignment->schoolClass?->name ?? '-' }}</td>
+                                <td>
+                                    {{ $assignment->academicYear?->name ?? '-' }}
+                                    <span class="text-muted">&middot;</span>
+                                    {{ $assignment->semester?->name ?? '-' }}
+                                </td>
+                                <td class="text-center">{{ $assignment->allocated_hours }}</td>
+                                <td>
+                                    <span class="badge {{ $assignment->status === 'active' ? 'text-bg-success' : 'text-bg-secondary' }}">
+                                        {{ ucfirst($assignment->status) }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Belum ada penugasan mengajar untuk guru ini.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>

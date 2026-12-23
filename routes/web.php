@@ -18,6 +18,7 @@ use App\Http\Controllers\SchoolProfileController;
 use App\Http\Controllers\SemesterController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubjectController;
+use App\Http\Controllers\TeacherAssignmentController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -86,6 +87,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('class-enrollments.transfer.store');
     Route::resource('class-enrollments', ClassEnrollmentController::class);
     Route::resource('homeroom-assignments', HomeroomAssignmentController::class);
+    Route::resource('teacher-assignments', TeacherAssignmentController::class);
 });
 
 Route::middleware('auth')->group(function () {

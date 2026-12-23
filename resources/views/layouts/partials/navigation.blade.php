@@ -59,9 +59,9 @@
                 </li>
             @endcanany
 
-            @canany(['view.academic-years', 'view.semesters', 'view.curricula', 'view.curriculum-subjects', 'view.class-enrollments', 'view.homeroom-assignments'])
-                <li class="nav-item {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*', 'class-enrollments.*', 'homeroom-assignments.*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*', 'class-enrollments.*', 'homeroom-assignments.*') ? 'active' : '' }}">
+            @canany(['view.academic-years', 'view.semesters', 'view.curricula', 'view.curriculum-subjects', 'view.class-enrollments', 'view.homeroom-assignments', 'view.teacher-assignments'])
+                <li class="nav-item {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*', 'class-enrollments.*', 'homeroom-assignments.*', 'teacher-assignments.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*', 'class-enrollments.*', 'homeroom-assignments.*', 'teacher-assignments.*') ? 'active' : '' }}">
                         <p>Akademik <span class="nav-arrow">&#8250;</span></p>
                     </a>
                     <ul class="nav nav-treeview">
@@ -104,6 +104,13 @@
                             <li class="nav-item">
                                 <a href="{{ route('homeroom-assignments.index') }}" class="nav-link {{ request()->routeIs('homeroom-assignments.*') ? 'active' : '' }}">
                                     <p>Wali Kelas</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.teacher-assignments')
+                            <li class="nav-item">
+                                <a href="{{ route('teacher-assignments.index') }}" class="nav-link {{ request()->routeIs('teacher-assignments.*') ? 'active' : '' }}">
+                                    <p>Penugasan Guru</p>
                                 </a>
                             </li>
                         @endcan

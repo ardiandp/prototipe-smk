@@ -57,9 +57,22 @@ class TeacherController extends Controller
     {
         abort_unless(Gate::allows('view.teachers'), 403);
 
-        $teacher->load('user');
+        $teacher->load([
+            'user',
+            'teacherAssignments' => fn ($query) => $query
+                ->with(['subject', 'schoolClass', 'academicYear', 'semester'])
+                ->orderByDesc('academic_year_id')
+                ->orderBy('class_id')
+                ->orderBy('subject_id'),
+        ]);
 
-        return view('teachers.show', compact('teacher'));
+        $activeAssignments = $teacher->teacherAssignments->where('status', 'active');
+
+        return view('teachers.show', [
+            'teacher' => $teacher,
+            'activeAssignmentCount' => $activeAssignments->count(),
+            'activeAllocatedHours' => $activeAssignments->sum('allocated_hours'),
+        ]);
     }
 
     /** Show the edit form. */

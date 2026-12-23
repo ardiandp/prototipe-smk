@@ -64,6 +64,12 @@ class SchoolClass extends Model
         return $this->hasMany(ClassHomeroomAssignment::class, 'class_id');
     }
 
+    /** Get the teaching assignments for this class. */
+    public function teacherAssignments(): HasMany
+    {
+        return $this->hasMany(TeacherAssignment::class, 'class_id');
+    }
+
     /** Get the students enrolled in this class through enrollment records. */
     public function students(): BelongsToMany
     {

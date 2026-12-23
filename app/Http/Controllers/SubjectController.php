@@ -92,6 +92,12 @@ class SubjectController extends Controller
             ]);
         }
 
+        if ($subject->teacherAssignments()->exists()) {
+            return back()->withErrors([
+                'subject' => 'Mata pelajaran masih direferensikan oleh penugasan guru dan tidak dapat dihapus. Nonaktifkan mata pelajaran ini sebagai gantinya.',
+            ]);
+        }
+
         $subject->delete();
 
         return redirect()->route('subjects.index')

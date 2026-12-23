@@ -106,6 +106,10 @@ class AcademicYearController extends Controller
             return back()->withErrors(['status' => 'Tahun ajaran masih direferensikan oleh penugasan wali kelas dan tidak dapat dihapus.']);
         }
 
+        if ($academicYear->teacherAssignments()->exists()) {
+            return back()->withErrors(['status' => 'Tahun ajaran masih direferensikan oleh penugasan guru dan tidak dapat dihapus.']);
+        }
+
         $academicYear->delete();
 
         return redirect()->route('academic-years.index')

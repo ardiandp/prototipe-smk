@@ -113,6 +113,28 @@ Pengujian:
 - `php artisan migrate:fresh --seed` SQLite berhasil; 9 penugasan wali kelas aktif.
 - `vendor/bin/pint --dirty --format agent` lolos.
 
+## P1-014 - Teacher assignment (DONE)
+
+Deliverable: CRUD penugasan guru dan ringkasan beban mengajar.
+Acceptance: guru, mata pelajaran, kelas, dan periode tervalidasi.
+
+Perubahan:
+- Migration `teacher_assignments` dengan FK `teacher_id`, `subject_id`, `class_id`, `academic_year_id`, `semester_id` (`restrictOnDelete()`), `allocated_hours`, `status`, timestamps, serta indeks guru/periode/status, kelas/periode, mapel, semester, tahun ajaran/status.
+- Model `TeacherAssignment` dengan status `active/inactive`, relasi `teacher`, `subject`, `schoolClass`, `academicYear`, `semester`, scope `active()`; relasi balik `Teacher::teacherAssignments()`, `Subject::teacherAssignments()`, `SchoolClass::teacherAssignments()`, `AcademicYear::teacherAssignments()`, dan `Semester::teacherAssignments()`.
+- `TeacherAssignmentController` dengan daftar (pencarian guru/mapel/kelas, filter tahun ajaran, semester, guru, kelas, mapel, status), CRUD, detail dengan ringkasan beban guru, serta validasi FK, rentang jam 1-40, semester harus sesuai tahun ajaran, guru/mapel/kelas harus aktif, dan penolakan duplikat penugasan aktif pada guru/mapel/kelas/periode yang sama.
+- Ringkasan beban mengajar per guru (jumlah penugasan aktif dan total jam/minggu) pada halaman daftar, form tambah/ubah, detail penugasan, dan detail guru; detail guru kini menampilkan tabel penugasan beserta total jam aktif.
+- Route `teacher-assignments.*`; permission `view/create/update/delete.teacher-assignments` terdaftar di `RolePermissionSeeder` dan `AppServiceProvider` (admin penuh, principal/curriculum hanya view, teacher/homeroom_teacher ditolak).
+- View Blade AdminLTE `teacher_assignments.*` (daftar, form tambah/ubah, detail, ringkasan beban) dan menu **Penugasan Guru** pada sidebar grup **Akademik**.
+- Proteksi hapus kelas, tahun ajaran, semester, dan mata pelajaran yang masih direferensikan penugasan guru.
+- Factory `TeacherAssignmentFactory` dan `TeacherAssignmentSeeder` deterministik: 71 penugasan aktif dari mapping kurikulum aktif untuk 9 kelas dan 16 guru aktif; terdaftar di `DatabaseSeeder` dan pembersihan penugasan pada `TeacherSeeder`.
+
+Pengujian:
+- `php artisan test --filter='TeacherAssignmentTest'` -> 15 tests / 205 assertions, lolos.
+- `php artisan test --filter='RbacNavigationTest'` -> 5 tests / 69 assertions, lolos.
+- Full suite: `php artisan test` -> 193 tests / 1508 assertions, lolos.
+- `php artisan migrate:fresh --seed` SQLite berhasil; 71 penugasan guru aktif ter-seed.
+- `vendor/bin/pint --dirty --format agent` dan Pint file baru lolos.
+
 ## Langkah Selanjutnya
-- Lanjut P1-014 - Teacher assignment sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Lanjut P1-015 - Timetable configuration sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

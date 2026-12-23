@@ -114,6 +114,12 @@ class ClassController extends Controller
             ]);
         }
 
+        if ($schoolClass->teacherAssignments()->exists()) {
+            return back()->withErrors([
+                'class' => 'Kelas masih direferensikan oleh penugasan guru dan tidak dapat dihapus. Nonaktifkan kelas ini sebagai gantinya.',
+            ]);
+        }
+
         $schoolClass->delete();
 
         return redirect()->route('classes.index')

@@ -46,6 +46,12 @@ class Teacher extends Model
         return $this->hasMany(ClassHomeroomAssignment::class);
     }
 
+    /** Get the teaching assignments for this teacher. */
+    public function teacherAssignments(): HasMany
+    {
+        return $this->hasMany(TeacherAssignment::class);
+    }
+
     /** Determine whether the teacher may receive a new normal assignment. */
     public function isAssignable(): bool
     {

@@ -100,6 +100,10 @@ class AppServiceProvider extends ServiceProvider
             'create.homeroom-assignments',
             'update.homeroom-assignments',
             'delete.homeroom-assignments',
+            'view.teacher-assignments',
+            'create.teacher-assignments',
+            'update.teacher-assignments',
+            'delete.teacher-assignments',
         ];
 
         foreach ($abilities as $ability) {
