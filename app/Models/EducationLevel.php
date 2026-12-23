@@ -33,6 +33,12 @@ class EducationLevel extends Model
         return $this->hasMany(SchoolClass::class, 'education_level_id');
     }
 
+    /** Get the curriculum mappings for this education level. */
+    public function curriculumSubjects(): HasMany
+    {
+        return $this->hasMany(CurriculumSubject::class, 'education_level_id');
+    }
+
     /** Order levels by their configured sequence. */
     public function scopeOrdered($query)
     {

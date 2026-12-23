@@ -7,6 +7,7 @@ use App\Models\Competency;
 use App\Models\Curriculum;
 use App\Models\EducationLevel;
 use App\Models\Subject;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -14,7 +15,7 @@ use Illuminate\View\View;
 
 class CurriculumController extends Controller
 {
-    /** Display a listing of the resource. */
+    /** Display a searchable, filterable list of curricula. */
     public function index(Request $request): View
     {
         abort_unless(Gate::allows('view.curricula'), 403);
@@ -23,6 +24,8 @@ class CurriculumController extends Controller
         $status = $request->query('status');
 
         $curricula = Curriculum::query()
+            ->with('academicYear')
+            ->withCount('curriculumSubjects')
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', "%{$search}%")
@@ -30,7 +33,6 @@ class CurriculumController extends Controller
                 });
             })
             ->when(in_array($status, ['draft', 'active', 'archived'], true), fn ($query) => $query->where('status', $status))
-            ->with('academicYear')
             ->orderBy('name')
             ->get();
 
@@ -42,61 +44,86 @@ class CurriculumController extends Controller
     {
         abort_unless(Gate::allows('create.curricula'), 403);
 
-        $academicYears = AcademicYear::active()->get();
-        $subjects = Subject::active()->orderBy('name')->get();
-        $competencies = Competency::active()->orderBy('name')->get();
-        $educationLevels = EducationLevel::active()->orderBy('name')->get();
+        $academicYears = $this->academicYears();
 
-        return view('curricula.create', compact('academicYears', 'subjects', 'competencies', 'educationLevels'));
+        return view('curricula.create', compact('academicYears'));
     }
 
-    /** Store a new resource in storage. */
+    /** Store a new curriculum. */
     public function store(Request $request): RedirectResponse
     {
         abort_unless(Gate::allows('create.curricula'), 403);
 
-        $validated = $this->validateCurriculum($request);
-
-        $curriculum = Curriculum::create($validated);
+        Curriculum::create($this->validateCurriculum($request));
 
         return redirect()->route('curricula.index')
-            ->with('success', 'Curriculum berhasil ditambahkan.');
+            ->with('success', 'Kurikulum berhasil ditambahkan.');
     }
 
-    /** Show the specified resource. */
+    /** Show the specified curriculum and its subject mappings. */
     public function show(Curriculum $curriculum): View
     {
         abort_unless(Gate::allows('view.curricula'), 403);
 
-        $curriculum->load(['academicYear', 'curriculumSubjects', 'curriculumSubjects.subject', 'curriculumSubjects.competency']);
+        $curriculum->load([
+            'academicYear',
+            'curriculumSubjects.subject',
+            'curriculumSubjects.competency',
+            'curriculumSubjects.educationLevel',
+        ]);
 
-        return view('curricula.show', compact('curriculum'));
+        $mappings = $curriculum->curriculumSubjects
+            ->sortBy(fn ($mapping) => sprintf(
+                '%02d-%s-%s',
+                $mapping->educationLevel?->sort_order ?? 99,
+                $mapping->educationLevel?->code ?? '',
+                $mapping->subject?->code ?? ''
+            ))
+            ->values();
+
+        $subjects = Subject::active()->orderBy('code')->get();
+        $competencies = Competency::active()->orderBy('code')->get();
+        $educationLevels = EducationLevel::ordered()->get();
+
+        return view('curricula.show', compact(
+            'curriculum',
+            'mappings',
+            'subjects',
+            'competencies',
+            'educationLevels'
+        ));
     }
 
-    /** Show the edit form for the specified resource. */
+    /** Show the edit form for the specified curriculum. */
     public function edit(Curriculum $curriculum): View
     {
         abort_unless(Gate::allows('update.curricula'), 403);
 
-        $academicYears = AcademicYear::active()->get();
-        $subjects = Subject::active()->orderBy('name')->get();
-        $competencies = Competency::active()->orderBy('name')->get();
-        $educationLevels = EducationLevel::active()->orderBy('name')->get();
+        $academicYears = $this->academicYears();
 
-        return view('curricula.edit', compact('curriculum', 'academicYears', 'subjects', 'competencies', 'educationLevels'));
+        return view('curricula.edit', compact('curriculum', 'academicYears'));
     }
 
-    /** Update the specified resource in storage. */
+    /** Update the specified curriculum. */
     public function update(Request $request, Curriculum $curriculum): RedirectResponse
     {
         abort_unless(Gate::allows('update.curricula'), 403);
 
-        $validated = $this->validateCurriculum($request, $curriculum);
-
-        $curriculum->update($validated);
+        $curriculum->update($this->validateCurriculum($request));
 
         return redirect()->route('curricula.index')
-            ->with('success', 'Curriculum berhasil diperbarui.');
+            ->with('success', 'Kurikulum berhasil diperbarui.');
+    }
+
+    /** Remove the specified curriculum and its mappings. */
+    public function destroy(Curriculum $curriculum): RedirectResponse
+    {
+        abort_unless(Gate::allows('delete.curricula'), 403);
+
+        $curriculum->delete();
+
+        return redirect()->route('curricula.index')
+            ->with('success', 'Kurikulum berhasil dihapus.');
     }
 
     /**
@@ -104,12 +131,18 @@ class CurriculumController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function validateCurriculum(Request $request, ?Curriculum $curriculum = null): array
+    private function validateCurriculum(Request $request): array
     {
         return $request->validate([
-            'academic_year_id' => ['required', 'exists:academic_years,id'],
+            'academic_year_id' => ['required', 'integer', 'exists:academic_years,id'],
             'name' => ['required', 'string', 'max:255'],
             'status' => ['required', 'string', 'in:draft,active,archived'],
         ]);
+    }
+
+    /** @return Collection<int, AcademicYear> */
+    private function academicYears()
+    {
+        return AcademicYear::query()->orderByDesc('start_date')->get();
     }
 }

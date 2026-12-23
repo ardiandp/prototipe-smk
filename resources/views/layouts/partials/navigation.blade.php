@@ -59,9 +59,9 @@
                 </li>
             @endcanany
 
-            @canany(['view.academic-years', 'view.semesters'])
-                <li class="nav-item {{ request()->routeIs('academic-years.*', 'semesters.*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->routeIs('academic-years.*', 'semesters.*') ? 'active' : '' }}">
+            @canany(['view.academic-years', 'view.semesters', 'view.curricula', 'view.curriculum-subjects'])
+                <li class="nav-item {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*') ? 'active' : '' }}">
                         <p>Akademik <span class="nav-arrow">&#8250;</span></p>
                     </a>
                     <ul class="nav nav-treeview">
@@ -76,6 +76,20 @@
                             <li class="nav-item">
                                 <a href="{{ route('semesters.index') }}" class="nav-link {{ request()->routeIs('semesters.*') ? 'active' : '' }}">
                                     <p>Semester</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.curricula')
+                            <li class="nav-item">
+                                <a href="{{ route('curricula.index') }}" class="nav-link {{ request()->routeIs('curricula.*') ? 'active' : '' }}">
+                                    <p>Kurikulum</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.curriculum-subjects')
+                            <li class="nav-item">
+                                <a href="{{ route('curriculum-subjects.index') }}" class="nav-link {{ request()->routeIs('curriculum-subjects.*') ? 'active' : '' }}">
+                                    <p>Mapping Mata Pelajaran</p>
                                 </a>
                             </li>
                         @endcan

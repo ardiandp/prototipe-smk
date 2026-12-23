@@ -14,9 +14,15 @@ return new class extends Migration
             $table->foreignId('curriculum_id')->constrained()->onDelete('cascade');
             $table->foreignId('subject_id')->constrained()->restrictOnDelete();
             $table->foreignId('competency_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('education_level_id')->constrained()->onDelete('cascade');
+            $table->foreignId('education_level_id')->constrained()->restrictOnDelete();
             $table->integer('weekly_hours');
             $table->timestamps();
+
+            $table->unique(
+                ['curriculum_id', 'subject_id', 'competency_id', 'education_level_id'],
+                'curriculum_subjects_unique_mapping'
+            );
+            $table->index(['curriculum_id', 'education_level_id']);
         });
     }
 

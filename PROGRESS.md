@@ -49,6 +49,26 @@ Pengujian:
 - Smoke HTTP (login admin): `/subjects` dan `/subjects/create` 200; menu Mata Pelajaran dan data dummy tampil.
 - `vendor/bin/pint --dirty --format agent` lolos.
 
+## P1-011 - Curriculum mapping (DONE)
+
+Deliverable: curricula dan curriculum_subjects.
+Acceptance: weekly hours tervalidasi; mapping duplikat dicegah.
+
+Perubahan:
+- Migration `curriculum_subjects` ditambah unique constraint `(curriculum_id, subject_id, competency_id, education_level_id)` dan `education_level_id` memakai `restrictOnDelete()`; indeks `(curriculum_id, education_level_id)` ditambahkan.
+- Model `Curriculum` dan `CurriculumSubject` dengan relasi lengkap; proteksi hapus `EducationLevel` kini juga memeriksa referensi mapping kurikulum.
+- `CurriculumController` dan `CurriculumSubjectController` dengan pencarian/filter, CRUD kurikulum dan mapping, validasi `weekly_hours` (`required|integer|min:1|max:40`), validasi FK, serta pencegahan mapping duplikat (termasuk kombinasi `competency_id` null) lewat validasi aplikasi dan constraint database.
+- Route `curricula.*` dan `curriculum-subjects.*`; permission `view/create/update/delete` untuk kurikulum dan mapping terdaftar di `RolePermissionSeeder` dan `AppServiceProvider` (admin penuh, principal/curriculum hanya view, teacher ditolak).
+- View Blade AdminLTE `curricula.*` (daftar, form tambah/ubah, detail dengan tabel mapping) dan `curriculum_subjects.*` (daftar dengan filter, form tambah/ubah).
+- Sidebar grup **Akademik** ditambah **Kurikulum** dan **Mapping Mata Pelajaran** berbasis permission.
+- Factory `CurriculumFactory`, `CurriculumSubjectFactory`, dan `CurriculumSeeder` deterministik untuk tahun ajaran aktif (1 kurikulum, mapping mapel umum dan kejuruan per tingkat/kompetensi).
+
+Pengujian:
+- `php artisan test --filter='CurriculumMappingTest'` -> 11 tests / 183 assertions, lolos.
+- Full suite: `php artisan test` -> 146 tests / 888 assertions, lolos.
+- `php artisan migrate:fresh --seed` SQLite berhasil.
+- `vendor/bin/pint --dirty --format agent` lolos.
+
 ## Langkah Selanjutnya
-- Lanjut P1-011 — Curriculum mapping sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Lanjut P1-012 - Student enrollment sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

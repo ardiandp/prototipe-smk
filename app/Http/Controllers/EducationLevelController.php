@@ -75,9 +75,9 @@ class EducationLevelController extends Controller
     {
         abort_unless(Gate::allows('delete.education-levels'), 403);
 
-        if ($educationLevel->classes()->exists()) {
+        if ($educationLevel->classes()->exists() || $educationLevel->curriculumSubjects()->exists()) {
             return back()->withErrors([
-                'education_level' => 'Tingkat pendidikan masih direferensikan oleh kelas dan tidak dapat dihapus.',
+                'education_level' => 'Tingkat pendidikan masih direferensikan oleh kelas atau mapping kurikulum dan tidak dapat dihapus.',
             ]);
         }
 

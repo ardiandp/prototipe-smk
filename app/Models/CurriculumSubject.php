@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['curriculum_id', 'subject_id', 'competency_id', 'education_level_id', 'weekly_hours'])]
 class CurriculumSubject extends Model
@@ -33,7 +32,7 @@ class CurriculumSubject extends Model
 
     public function competency(): BelongsTo
     {
-        return $this->belongsTo(Competency::class)->nullable();
+        return $this->belongsTo(Competency::class);
     }
 
     public function educationLevel(): BelongsTo

@@ -29,6 +29,8 @@ class RbacNavigationTest extends TestCase
         $response->assertSee('Akademik');
         $response->assertSee('Tahun Ajaran');
         $response->assertSee('Semester');
+        $response->assertSee('Kurikulum');
+        $response->assertSee('Mapping Mata Pelajaran');
         $response->assertSee('Profil Sekolah');
         $response->assertSee('Kesiswaan');
         $response->assertSee('Siswa');
@@ -55,6 +57,8 @@ class RbacNavigationTest extends TestCase
         $response->assertDontSee('Akademik');
         $response->assertDontSee('Tahun Ajaran');
         $response->assertDontSee('Semester');
+        $response->assertDontSee('Kurikulum');
+        $response->assertDontSee('Mapping Mata Pelajaran');
         $response->assertDontSee('Profil Sekolah');
         $response->assertDontSee('Daftar Pengguna');
         $response->assertDontSee('Atur Permission');
@@ -86,6 +90,8 @@ class RbacNavigationTest extends TestCase
         $response->assertSee('Akademik');
         $response->assertSee('Tahun Ajaran');
         $response->assertSee('Semester');
+        $response->assertSee('Kurikulum');
+        $response->assertSee('Mapping Mata Pelajaran');
         $response->assertSee('Profil Sekolah');
         $response->assertDontSee('Role');
         $response->assertDontSee('Permission');

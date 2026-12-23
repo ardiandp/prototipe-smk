@@ -4,6 +4,8 @@ use App\Http\Controllers\AcademicYearController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\ClassroomController;
 use App\Http\Controllers\CompetencyController;
+use App\Http\Controllers\CurriculumController;
+use App\Http\Controllers\CurriculumSubjectController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EducationLevelController;
 use App\Http\Controllers\GuardianController;
@@ -72,6 +74,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/subjects/{subject}/deactivate', [SubjectController::class, 'deactivate'])
         ->name('subjects.deactivate');
     Route::resource('subjects', SubjectController::class)->except(['show']);
+
+    Route::resource('curricula', CurriculumController::class);
+    Route::resource('curriculum-subjects', CurriculumSubjectController::class)->except(['show']);
 });
 
 Route::middleware('auth')->group(function () {
