@@ -2,18 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\TeachingJournal;
 use App\Models\WorkOrder;
-use App\Models\Student;
-use App\Models\Teacher;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class TeachingJournalController extends Controller
 {
     /** Display a listing of the resource. */
-    public function index(Request $request): \Illuminate\View\View
+    public function index(Request $request): View
     {
         abort_unless(Gate::allows('view.teaching_journals'), 403);
 
@@ -26,7 +25,7 @@ class TeachingJournalController extends Controller
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('instructions', 'like', "%{$search}%")
-                        ->orWhereHas('student', fn ($q) => $q->where('full_name', 'like', "%{$search%"));
+                        ->orWhereHas('student', fn ($q) => $q->where('full_name', 'like', "%{$search}%"));
                 });
             })
             ->when($workOrderId !== '', fn ($query) => $query->where('work_order_id', $workOrderId))
@@ -34,8 +33,7 @@ class TeachingJournalController extends Controller
             ->when(in_array($status, ['pending', 'in_progress', 'completed', 'failed'], true), fn ($query) => $query->where('status', $status))
             ->with(['workOrder', 'student', 'teacher', 'scheduleOccurrence'])
             ->orderBy('created_at', 'desc')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         $workOrders = WorkOrder::where('status', 'approved')->get();
 
@@ -43,7 +41,7 @@ class TeachingJournalController extends Controller
     }
 
     /** Show the create form. */
-    public function create(): \Illuminate\View\View
+    public function create(): View
     {
         abort_unless(Gate::allows('create.teaching_journals'), 403);
 
@@ -53,7 +51,7 @@ class TeachingJournalController extends Controller
     }
 
     /** Store a new resource in storage. */
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         abort_unless(Gate::allows('create.teaching_journals'), 403);
 
@@ -66,7 +64,7 @@ class TeachingJournalController extends Controller
     }
 
     /** Show the specified resource. */
-    public function show(TeachingJournal $teachingJournal): \Illuminate\View\View
+    public function show(TeachingJournal $teachingJournal): View
     {
         abort_unless(Gate::allows('view.teaching_journals'), 403);
 
@@ -76,7 +74,7 @@ class TeachingJournalController extends Controller
     }
 
     /** Show the edit form for the specified resource. */
-    public function edit(TeachingJournal $teachingJournal): \Illuminate\View\View
+    public function edit(TeachingJournal $teachingJournal): View
     {
         abort_unless(Gate::allows('update.teaching_journals'), 403);
 
@@ -86,7 +84,7 @@ class TeachingJournalController extends Controller
     }
 
     /** Update the specified resource in storage. */
-    public function update(Request $request, TeachingJournal $teachingJournal): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, TeachingJournal $teachingJournal): RedirectResponse
     {
         abort_unless(Gate::allows('update.teaching_journals'), 403);
 
@@ -98,4 +96,21 @@ class TeachingJournalController extends Controller
             ->with('success', 'Jurnal pengajaran berhasil diupdate.');
     }
 
-    /**\n     * Validate a teaching journal payload.\n     */\n    private function validateTeachingJournal(Request $request, ?TeachingJournal $teachingJournal = null): array\n    {\n        return $request->validate([\n            'work_order_id' => ['required', 'exists:work_orders,id'],\n            'student_id' => ['required', 'exists:students,id'],\n            'teacher_id' => ['nullable', 'exists:teachers,id'],\n            'schedule_occurrence_id' => ['nullable', 'exists:schedule_occurrences,id'],\n            'instructions' => ['required', 'string'],\n            'output_quantity' => ['nullable', 'numeric', 'min:0'],\n            'status' => ['required', 'string', 'in:pending,in_progress,completed,failed'],\n        ]);\n    }\n}
+    /**
+     * Validate a teaching journal payload.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateTeachingJournal(Request $request, ?TeachingJournal $teachingJournal = null): array
+    {
+        return $request->validate([
+            'work_order_id' => ['required', 'exists:work_orders,id'],
+            'student_id' => ['required', 'exists:students,id'],
+            'teacher_id' => ['nullable', 'exists:teachers,id'],
+            'schedule_occurrence_id' => ['nullable', 'exists:schedule_occurrences,id'],
+            'instructions' => ['required', 'string'],
+            'output_quantity' => ['nullable', 'numeric', 'min:0'],
+            'status' => ['required', 'string', 'in:pending,in_progress,completed,failed'],
+        ]);
+    }
+}

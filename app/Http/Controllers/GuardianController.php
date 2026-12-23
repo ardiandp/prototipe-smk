@@ -30,8 +30,7 @@ class GuardianController extends Controller
             })
             ->when(in_array($status, Guardian::STATUSES, true), fn ($query) => $query->where('status', $status))
             ->orderBy('full_name')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         return view('guardians.index', compact('guardians', 'search', 'status'));
     }

@@ -2,18 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use App\Models\MaterialLedger;
 use App\Models\Material;
-use App\Models\WorkOrder;
-use App\Models\Teacher;
+use App\Models\MaterialLedger;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class MaterialLedgerController extends Controller
 {
     /** Display a listing of the resource. */
-    public function index(Request $request): \Illuminate\View\View
+    public function index(Request $request): View
     {
         abort_unless(Gate::allows('view.material_ledger'), 403);
 
@@ -25,15 +24,14 @@ class MaterialLedgerController extends Controller
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('reason', 'like', "%{$search}%")
-                        ->orWhereHas('material', fn ($q) => $q->where('name', 'like', "%{$search%")));
+                        ->orWhereHas('material', fn ($q) => $q->where('name', 'like', "%{$search}%"));
                 });
             })
             ->when($type !== '', fn ($query) => $query->where('type', $type))
             ->when($materialId !== '', fn ($query) => $query->where('material_id', $materialId))
             ->with(['material', 'teacher'])
             ->orderBy('created_at', 'desc')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         $materials = Material::active()->get();
 
@@ -41,7 +39,7 @@ class MaterialLedgerController extends Controller
     }
 
     /** Show the create form. */
-    public function create(): \Illuminate\View\View
+    public function create(): View
     {
         abort_unless(Gate::allows('create.material_ledger'), 403);
 
@@ -51,7 +49,7 @@ class MaterialLedgerController extends Controller
     }
 
     /** Store a new resource in storage. */
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         abort_unless(Gate::allows('create.material_ledger'), 403);
 
@@ -71,7 +69,7 @@ class MaterialLedgerController extends Controller
     }
 
     /** Show the specified resource. */
-    public function show(MaterialLedger $materialLedger): \Illuminate\View\View
+    public function show(MaterialLedger $materialLedger): View
     {
         abort_unless(Gate::allows('view.material_ledger'), 403);
 
@@ -80,4 +78,20 @@ class MaterialLedgerController extends Controller
         return view('material_ledger.show', compact('materialLedger'));
     }
 
-    /**\n     * Validate a material ledger payload.\n     */\n    private function validateMaterialLedger(Request $request): array\n    {\n        return $request->validate([\n            'material_id' => ['required', 'exists:materials,id'],\n            'work_order_id' => ['nullable', 'exists:work_orders,id'],\n            'teacher_id' => ['nullable', 'exists:users,id'],\n            'type' => ['required', 'string', 'in:issue,return,adjustment'],\n            'quantity' => ['required', 'integer', 'min:1'],\n            'reason' => ['nullable', 'string'],\n        ]);\n    }\n}
+    /**
+     * Validate a material ledger payload.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateMaterialLedger(Request $request): array
+    {
+        return $request->validate([
+            'material_id' => ['required', 'exists:materials,id'],
+            'work_order_id' => ['nullable', 'exists:work_orders,id'],
+            'teacher_id' => ['nullable', 'exists:users,id'],
+            'type' => ['required', 'string', 'in:issue,return,adjustment'],
+            'quantity' => ['required', 'integer', 'min:1'],
+            'reason' => ['nullable', 'string'],
+        ]);
+    }
+}

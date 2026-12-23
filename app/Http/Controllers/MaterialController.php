@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Material;
 use App\Models\MaterialAttachment;
-use App\Models\MaterialCirculation;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class MaterialController extends Controller
 {
     /** Display a listing of the resource. */
-    public function index(Request $request): \Illuminate\View\View
+    public function index(Request $request): View
     {
         abort_unless(Gate::allows('view.materials'), 403);
 
@@ -29,14 +29,13 @@ class MaterialController extends Controller
             ->when(in_array($status, ['available', 'low_stock'], true), fn ($query) => $query->where('current_stock', '<=', 5))
             ->with(['ledgerEntries', 'attachments', 'circulationItems'])
             ->orderBy('name')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         return view('materials.index', compact('materials', 'search', 'status'));
     }
 
     /** Show the create form. */
-    public function create(): \Illuminate\View\View
+    public function create(): View
     {
         abort_unless(Gate::allows('create.materials'), 403);
 
@@ -44,7 +43,7 @@ class MaterialController extends Controller
     }
 
     /** Store a new resource in storage. */
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         abort_unless(Gate::allows('create.materials'), 403);
 
@@ -60,7 +59,7 @@ class MaterialController extends Controller
                     'material_id' => $material->id,
                     'filename' => $file->getClientOriginalName(),
                     'file_path' => $path,
-                    'description' => $request->input('attachment_desc.' . $file->getClientOriginalName(), ''),
+                    'description' => $request->input('attachment_desc.'.$file->getClientOriginalName(), ''),
                     'uploaded_by' => auth()->id(),
                 ]);
             }
@@ -71,7 +70,7 @@ class MaterialController extends Controller
     }
 
     /** Show the specified resource. */
-    public function show(Material $material): \Illuminate\View\View
+    public function show(Material $material): View
     {
         abort_unless(Gate::allows('view.materials'), 403);
 
@@ -81,7 +80,7 @@ class MaterialController extends Controller
     }
 
     /** Show the edit form for the specified resource. */
-    public function edit(Material $material): \Illuminate\View\View
+    public function edit(Material $material): View
     {
         abort_unless(Gate::allows('update.materials'), 403);
 
@@ -89,7 +88,7 @@ class MaterialController extends Controller
     }
 
     /** Update the specified resource in storage. */
-    public function update(Request $request, Material $material): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, Material $material): RedirectResponse
     {
         abort_unless(Gate::allows('update.materials'), 403);
 
@@ -101,4 +100,21 @@ class MaterialController extends Controller
             ->with('success', 'Bahan berhasil diperbarui.');
     }
 
-    /**\n     * Validate a material payload.\n     */\n    private function validateMaterial(Request $request, ?Material $material = null): array\n    {\n        return $request->validate([\n            'name' => ['required', 'string', 'max:255'],\n            'code' => ['required', 'string', 'max:50', 'unique:materials,code,' . $material?->getKey()],\n            'unit' => ['required', 'string', 'max:20'],\n            'current_stock' => ['nullable', 'integer', 'min:0'],\n            'minimum_stock' => ['nullable', 'integer', 'min:0'],\n            'description' => ['nullable', 'string'],\n            'attachments' => ['nullable', 'array'],\n        ]);\n    }\n}
+    /**
+     * Validate a material payload.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateMaterial(Request $request, ?Material $material = null): array
+    {
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:50', 'unique:materials,code,'.$material?->getKey()],
+            'unit' => ['required', 'string', 'max:20'],
+            'current_stock' => ['nullable', 'integer', 'min:0'],
+            'minimum_stock' => ['nullable', 'integer', 'min:0'],
+            'description' => ['nullable', 'string'],
+            'attachments' => ['nullable', 'array'],
+        ]);
+    }
+}

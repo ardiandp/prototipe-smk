@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use App\Models\WorkOrder;
 use App\Models\Product;
 use App\Models\TefaUnit;
-use App\Models\Customer;
+use App\Models\WorkOrder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class WorkOrderController extends Controller
 {
     /** Display a listing of the resource. */
-    public function index(Request $request): \Illuminate\View\View
+    public function index(Request $request): View
     {
         abort_unless(Gate::allows('view.work_orders'), 403);
 
@@ -33,8 +33,7 @@ class WorkOrderController extends Controller
             ->when($tefaUnitId !== '', fn ($query) => $query->where('tefa_unit_id', $tefaUnitId))
             ->when(in_array($status, ['draft', 'pending', 'approved', 'in_production', 'completed', 'cancelled'], true), fn ($query) => $query->where('status', $status))
             ->orderBy('created_at', 'desc')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         $products = Product::active()->get();
         $tefaUnits = TefaUnit::active()->get();
@@ -43,7 +42,7 @@ class WorkOrderController extends Controller
     }
 
     /** Show the create form. */
-    public function create(): \Illuminate\View\View
+    public function create(): View
     {
         abort_unless(Gate::allows('create.work_orders'), 403);
 
@@ -54,7 +53,7 @@ class WorkOrderController extends Controller
     }
 
     /** Store a new resource in storage. */
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         abort_unless(Gate::allows('create.work_orders'), 403);
 
@@ -67,7 +66,7 @@ class WorkOrderController extends Controller
     }
 
     /** Show the specified resource. */
-    public function show(WorkOrder $workOrder): \Illuminate\View\View
+    public function show(WorkOrder $workOrder): View
     {
         abort_unless(Gate::allows('view.work_orders'), 403);
 
@@ -77,7 +76,7 @@ class WorkOrderController extends Controller
     }
 
     /** Show the edit form for the specified resource. */
-    public function edit(WorkOrder $workOrder): \Illuminate\View\View
+    public function edit(WorkOrder $workOrder): View
     {
         abort_unless(Gate::allows('update.work_orders'), 403);
 
@@ -88,7 +87,7 @@ class WorkOrderController extends Controller
     }
 
     /** Update the specified resource in storage. */
-    public function update(Request $request, WorkOrder $workOrder): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, WorkOrder $workOrder): RedirectResponse
     {
         abort_unless(Gate::allows('update.work_orders'), 403);
 
@@ -100,4 +99,21 @@ class WorkOrderController extends Controller
             ->with('success', 'Order kerja berhasil diperbarui.');
     }
 
-    /**\n     * Validate a work order payload.\n     */\n    private function validateWorkOrder(Request $request, ?WorkOrder $workOrder = null): array\n    {\n        return $request->validate([\n            'product_id' => ['required', 'exists:products,id'],\n            'tefa_unit_id' => ['required', 'exists:tefa_units,id'],\n            'customer_id' => ['nullable', 'exists:users,id'],\n            'order_number' => ['required', 'string', 'max:50', 'unique:work_orders,order_number,' . $workOrder?->getKey()],\n            'description' => ['nullable', 'string'],\n            'quantity' => ['required', 'integer', 'min:1'],\n            'status' => ['required', 'string', 'in:draft,pending,approved,in_production,completed,cancelled'],\n        ]);\n    }\n}
+    /**
+     * Validate a work order payload.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateWorkOrder(Request $request, ?WorkOrder $workOrder = null): array
+    {
+        return $request->validate([
+            'product_id' => ['required', 'exists:products,id'],
+            'tefa_unit_id' => ['required', 'exists:tefa_units,id'],
+            'customer_id' => ['nullable', 'exists:users,id'],
+            'order_number' => ['required', 'string', 'max:50', 'unique:work_orders,order_number,'.$workOrder?->getKey()],
+            'description' => ['nullable', 'string'],
+            'quantity' => ['required', 'integer', 'min:1'],
+            'status' => ['required', 'string', 'in:draft,pending,approved,in_production,completed,cancelled'],
+        ]);
+    }
+}

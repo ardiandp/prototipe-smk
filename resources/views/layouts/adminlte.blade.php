@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,6 +9,7 @@
 
     <!-- Existing AdminLTE 4 theme; use one compiled stylesheet only. -->
     <link rel="stylesheet" href="{{ asset('theme/adminlte/dist/css/adminlte.min.css') }}">
+    @vite('resources/js/admin.js')
     @livewireStyles
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
@@ -33,6 +34,14 @@
             </ul>
 
             <ul class="navbar-nav ms-auto">
+                <li class="nav-item d-flex align-items-center gap-1 me-2" aria-label="Pilih tema warna">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-theme-value="light" aria-pressed="false">
+                        Terang
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-theme-value="dark" aria-pressed="false">
+                        Gelap
+                    </button>
+                </li>
                 @auth
                     @if (Route::has('profile.edit'))
                         <li class="nav-item">
@@ -58,7 +67,7 @@
     <!-- /.navbar -->
 
     <!-- Sidebar -->
-    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <aside class="app-sidebar bg-body-secondary shadow">
         <div class="sidebar-brand">
             <a href="{{ url('/dashboard') }}" class="brand-link">
                 <span class="brand-text fw-light">SIM-SMK</span>

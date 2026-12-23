@@ -2,18 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Assignment;
-use App\Models\Submission;
 use App\Models\Class as ClassModel;
-use App\Models\Student;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class AssignmentController extends Controller
 {
     /** Display a listing of the resource. */
-    public function index(Request $request): \Illuminate\View\View
+    public function index(Request $request): View
     {
         abort_unless(Gate::allows('view.assignments'), 403);
 
@@ -33,26 +32,25 @@ class AssignmentController extends Controller
             ->with(['class', 'submissions'])
             ->active()
             ->orderBy('open_at', 'desc')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
-        $classes = Class::active()->get();
+        $classes = ClassModel::active()->get();
 
         return view('assignments.index', compact('assignments', 'search', 'status', 'classes'));
     }
 
     /** Show the create form. */
-    public function create(): \Illuminate\View\View
+    public function create(): View
     {
         abort_unless(Gate::allows('create.assignments'), 403);
 
-        $classes = Class::active()->get();
+        $classes = ClassModel::active()->get();
 
         return view('assignments.create', compact('classes'));
     }
 
     /** Store a new resource in storage. */
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         abort_unless(Gate::allows('create.assignments'), 403);
 
@@ -65,7 +63,7 @@ class AssignmentController extends Controller
     }
 
     /** Show the specified resource. */
-    public function show(Assignment $assignment): \Illuminate\View\View
+    public function show(Assignment $assignment): View
     {
         abort_unless(Gate::allows('view.assignments'), 403);
 
@@ -75,17 +73,17 @@ class AssignmentController extends Controller
     }
 
     /** Show the edit form for the specified resource. */
-    public function edit(Assignment $assignment): \Illuminate\View\View
+    public function edit(Assignment $assignment): View
     {
         abort_unless(Gate::allows('update.assignments'), 403);
 
-        $classes = Class::active()->get();
+        $classes = ClassModel::active()->get();
 
         return view('assignments.edit', compact('assignment', 'classes'));
     }
 
     /** Update the specified resource in storage. */
-    public function update(Request $request, Assignment $assignment): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, Assignment $assignment): RedirectResponse
     {
         abort_unless(Gate::allows('update.assignments'), 403);
 
@@ -97,4 +95,22 @@ class AssignmentController extends Controller
             ->with('success', 'Penugasan berhasil diperbarui.');
     }
 
-    /**\n     * Validate an assignment payload.\n     */\n    private function validateAssignment(Request $request, ?Assignment $assignment = null): array\n    {\n        return $request->validate([\n            'class_id' => ['required', 'exists:classes,id'],\n            'title' => ['required', 'string', 'max:255'],\n            'description' => ['nullable', 'string'],\n            'open_at' => ['required', 'date', 'today_or_after'],\n            'deadline' => ['required', 'date', 'after_or_equal:open_at'],\n            'max_score' => ['required', 'integer', 'min:1'],\n            'submission_type' => ['required', 'string', 'in:online,offline,hybrid'],\n            'status' => ['required', 'string', 'in:draft,published'],\n        ]);\n    }\n}
+    /**
+     * Validate an assignment payload.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateAssignment(Request $request, ?Assignment $assignment = null): array
+    {
+        return $request->validate([
+            'class_id' => ['required', 'exists:classes,id'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'open_at' => ['required', 'date', 'after_or_equal:today'],
+            'deadline' => ['required', 'date', 'after_or_equal:open_at'],
+            'max_score' => ['required', 'integer', 'min:1'],
+            'submission_type' => ['required', 'string', 'in:online,offline,hybrid'],
+            'status' => ['required', 'string', 'in:draft,published'],
+        ]);
+    }
+}

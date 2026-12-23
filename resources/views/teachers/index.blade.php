@@ -84,10 +84,5 @@
             </tbody>
         </table>
     </div>
-    @if ($teachers->hasPages())
-        <div class="card-footer">
-            {{ $teachers->links('pagination::bootstrap-5') }}
-        </div>
-    @endif
 </div>
 @endsection

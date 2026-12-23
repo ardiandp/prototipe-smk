@@ -1,5 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.adminlte')
 
+@section('title', 'Jurnal Pengajaran')
+@section('page_heading', 'Jurnal Pengajaran')
 @section('content')
 <div class="container-fluid">
     <div class="row">

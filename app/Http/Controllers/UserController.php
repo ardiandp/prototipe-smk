@@ -18,7 +18,7 @@ class UserController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-        $users = User::with('roles')->orderBy('name')->paginate(15);
+        $users = User::with('roles')->orderBy('name')->get();
 
         return view('users.index', compact('users'));
     }

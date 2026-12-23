@@ -2,19 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\ReportCard;
-use App\Models\ReportCardGrade;
 use App\Models\Student;
-use App\Models\AssessmentComponent;
-use App\Models\Assignment;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class ReportCardController extends Controller
 {
     /** Display a listing of the resource. */
-    public function index(Request $request): \Illuminate\View\View
+    public function index(Request $request): View
     {
         abort_unless(Gate::allows('view.report_cards'), 403);
 
@@ -25,8 +23,8 @@ class ReportCardController extends Controller
         $reportCards = ReportCard::query()
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
-                    $query->whereHas('student', fn ($q) => $q->where('full_name', 'like', "%{$search%")))
-                        ->orWhereHas('student', fn ($q) => $q->where('nis', 'like', "%{$search%"));
+                    $query->whereHas('student', fn ($q) => $q->where('full_name', 'like', "%{$search}%"))
+                        ->orWhereHas('student', fn ($q) => $q->where('nis', 'like', "%{$search}%"));
                 });
             })
             ->when($studentId !== '', fn ($query) => $query->where('student_id', $studentId))
@@ -34,8 +32,7 @@ class ReportCardController extends Controller
             ->with(['student', 'grades.student', 'grades.assessmentComponent'])
             ->active()
             ->orderBy('published_at', 'desc')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         $students = Student::active()->get();
 
@@ -43,7 +40,7 @@ class ReportCardController extends Controller
     }
 
     /** Show the create form. */
-    public function create(): \Illuminate\View\View
+    public function create(): View
     {
         abort_unless(Gate::allows('create.report_cards'), 403);
 
@@ -53,7 +50,7 @@ class ReportCardController extends Controller
     }
 
     /** Store a new resource in storage. */
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         abort_unless(Gate::allows('create.report_cards'), 403);
 
@@ -66,7 +63,7 @@ class ReportCardController extends Controller
     }
 
     /** Show the specified resource. */
-    public function show(ReportCard $reportCard): \Illuminate\View\View
+    public function show(ReportCard $reportCard): View
     {
         abort_unless(Gate::allows('view.report_cards'), 403);
 
@@ -76,7 +73,7 @@ class ReportCardController extends Controller
     }
 
     /** Show the edit form for the specified resource. */
-    public function edit(ReportCard $reportCard): \Illuminate\View\View
+    public function edit(ReportCard $reportCard): View
     {
         abort_unless(Gate::allows('update.report_cards'), 403);
 
@@ -84,7 +81,7 @@ class ReportCardController extends Controller
     }
 
     /** Update the specified resource in storage. */
-    public function update(Request $request, ReportCard $reportCard): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, ReportCard $reportCard): RedirectResponse
     {
         abort_unless(Gate::allows('update.report_cards'), 403);
 
@@ -97,7 +94,7 @@ class ReportCardController extends Controller
     }
 
     /** Publish a report card. */
-    public function publish(ReportCard $reportCard): \Illuminate\Http\RedirectResponse
+    public function publish(ReportCard $reportCard): RedirectResponse
     {
         abort_unless(Gate::allows('publish.report_cards'), 403);
 
@@ -110,4 +107,19 @@ class ReportCardController extends Controller
             ->with('success', 'NilaiRaport berhasil diterbitkan.');
     }
 
-    /**\n     * Validate a report card payload.\n     */\n    private function validateReportCard(Request $request, ?ReportCard $reportCard = null): array\n    {\n        return $request->validate([\n            'student_id' => ['required', 'exists:students,id'],\n            'class_id' => ['required', 'exists:classes,id'],\n            'academic_year_id' => ['required', 'exists:academic_years,id'],\n            'semester_id' => ['required', 'exists:semesters,id'],\n            'status' => ['required', 'string', 'in:draft,published'],\n        ]);\n    }\n}
+    /**
+     * Validate a report card payload.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateReportCard(Request $request, ?ReportCard $reportCard = null): array
+    {
+        return $request->validate([
+            'student_id' => ['required', 'exists:students,id'],
+            'class_id' => ['required', 'exists:classes,id'],
+            'academic_year_id' => ['required', 'exists:academic_years,id'],
+            'semester_id' => ['required', 'exists:semesters,id'],
+            'status' => ['required', 'string', 'in:draft,published'],
+        ]);
+    }
+}

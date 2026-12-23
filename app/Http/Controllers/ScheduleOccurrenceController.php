@@ -2,20 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use App\Models\ScheduleOccurrence;
 use App\Models\Class as ClassModel;
-use App\Models\Teacher;
 use App\Models\Classroom;
 use App\Models\PeriodSlot;
-use App\Models\Student;
+use App\Models\ScheduleOccurrence;
+use App\Models\Teacher;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class ScheduleOccurrenceController extends Controller
 {
     /** Display a listing of the resource. */
-    public function index(Request $request): \Illuminate\View\View
+    public function index(Request $request): View
     {
         abort_unless(Gate::allows('view.schedule_occurrences'), 403);
 
@@ -25,16 +25,15 @@ class ScheduleOccurrenceController extends Controller
         $scheduleOccurrences = ScheduleOccurrence::query()
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
-                    $query->where('day_of_week', 'like', "%{$search%}")
-                        ->orWhereHas('class', fn ($q) => $q->where('name', 'like', "%{$search%"));
+                    $query->where('day_of_week', 'like', "%{$search}%")
+                        ->orWhereHas('class', fn ($q) => $q->where('name', 'like', "%{$search}%"));
                 });
             })
             ->when(in_array($status, ['draft', 'feasible', 'published', 'cancelled'], true), fn ($query) => $query->where('status', $status))
             ->with(['class', 'teacher', 'classroom', 'periodSlot'])
             ->orderBy('day_of_week')
             ->orderBy('hour_start')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         $teachers = Teacher::all();
         $classrooms = Classroom::all();
@@ -45,7 +44,7 @@ class ScheduleOccurrenceController extends Controller
     }
 
     /** Show the create form. */
-    public function create(): \Illuminate\View\View
+    public function create(): View
     {
         abort_unless(Gate::allows('create.schedule_occurrences'), 403);
 
@@ -58,7 +57,7 @@ class ScheduleOccurrenceController extends Controller
     }
 
     /** Generate a scheduling candidate. */
-    public function generate(Request $request): \Illuminate\Http\RedirectResponse
+    public function generate(Request $request): RedirectResponse
     {
         abort_unless(Gate::allows('generate.schedule'), 403);
 
@@ -108,7 +107,7 @@ class ScheduleOccurrenceController extends Controller
         ]);
 
         return redirect()->route('schedule_occurrences.index')
-            ->with('status', $isFeasible ? 'Jadwal berhasil dibuat dengan constraints terpenuhi' : 'Jadwal dibuat (melanggar constraints: ' . implode(', ', $constraintsViolated) . ')');
+            ->with('status', $isFeasible ? 'Jadwal berhasil dibuat dengan constraints terpenuhi' : 'Jadwal dibuat (melanggar constraints: '.implode(', ', $constraintsViolated).')');
     }
 
     /** Validate the schedule request. */

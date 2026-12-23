@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use App\Models\TefaUnit;
 use App\Models\Competency;
+use App\Models\TefaUnit;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class TefaUnitController extends Controller
 {
     /** Display a listing of the resource. */
-    public function index(Request $request): \Illuminate\View\View
+    public function index(Request $request): View
     {
         abort_unless(Gate::allows('view.tefa_units'), 403);
 
@@ -27,14 +28,13 @@ class TefaUnitController extends Controller
             })
             ->when(in_array($status, ['active', 'inactive', 'planned'], true), fn ($query) => $query->where('status', $status))
             ->orderBy('name')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         return view('tefa_units.index', compact('tefaUnits', 'search', 'status'));
     }
 
     /** Show the create form. */
-    public function create(): \Illuminate\View\View
+    public function create(): View
     {
         abort_unless(Gate::allows('create.tefa_units'), 403);
 
@@ -44,7 +44,7 @@ class TefaUnitController extends Controller
     }
 
     /** Store a new resource in storage. */
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         abort_unless(Gate::allows('create.tefa_units'), 403);
 
@@ -57,7 +57,7 @@ class TefaUnitController extends Controller
     }
 
     /** Show the specified resource. */
-    public function show(TefaUnit $tefaUnit): \Illuminate\View\View
+    public function show(TefaUnit $tefaUnit): View
     {
         abort_unless(Gate::allows('view.tefa_units'), 403);
 
@@ -67,7 +67,7 @@ class TefaUnitController extends Controller
     }
 
     /** Show the edit form for the specified resource. */
-    public function edit(TefaUnit $tefaUnit): \Illuminate\View\View
+    public function edit(TefaUnit $tefaUnit): View
     {
         abort_unless(Gate::allows('update.tefa_units'), 403);
 
@@ -77,7 +77,7 @@ class TefaUnitController extends Controller
     }
 
     /** Update the specified resource in storage. */
-    public function update(Request $request, TefaUnit $tefaUnit): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, TefaUnit $tefaUnit): RedirectResponse
     {
         abort_unless(Gate::allows('update.tefa_units'), 403);
 
@@ -90,7 +90,7 @@ class TefaUnitController extends Controller
     }
 
     /** Deactivate a TEFA unit. */
-    public function deactivate(TefaUnit $tefaUnit): \Illuminate\Http\RedirectResponse
+    public function deactivate(TefaUnit $tefaUnit): RedirectResponse
     {
         abort_unless(Gate::allows('update.tefa_units'), 403);
 
@@ -100,4 +100,20 @@ class TefaUnitController extends Controller
             ->with('success', 'Unit TEFA berhasil dinonaktifkan.');
     }
 
-    /**\n     * Validate a tefa unit payload.\n     */\n    private function validateTefaUnit(Request $request, ?TefaUnit $tefaUnit = null): array\n    {\n        return $request->validate([\n            'competency_id' => ['required', 'exists:competencies,id'],\n            'name' => ['required', 'string', 'max:255'],\n            'description' => ['nullable', 'string'],\n            'code' => ['required', 'string', 'max:50', 'unique:tefa_units,code,' . $tefaUnit?->getKey()],\n            'capacity' => ['nullable', 'integer', 'min:1'],\n            'status' => ['required', 'string', 'in:active,inactive,planned'],\n        ]);\n    }\n}
+    /**
+     * Validate a TEFA unit payload.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateTefaUnit(Request $request, ?TefaUnit $tefaUnit = null): array
+    {
+        return $request->validate([
+            'competency_id' => ['required', 'exists:competencies,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'code' => ['required', 'string', 'max:50', 'unique:tefa_units,code,'.$tefaUnit?->getKey()],
+            'capacity' => ['nullable', 'integer', 'min:1'],
+            'status' => ['required', 'string', 'in:active,inactive,planned'],
+        ]);
+    }
+}

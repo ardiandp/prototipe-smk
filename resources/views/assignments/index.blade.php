@@ -1,5 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.adminlte')
 
+@section('title', 'Penugasan')
+@section('page_heading', 'Penugasan')
 @section('content')
 <div class="container-fluid">
     <div class="row">
@@ -19,7 +21,7 @@
                                     <th>Judul</th>
                                     <th>Kelas</th>
                                     <th>Buka</th>
-                                    <deadline>Batas</deadline>
+                                    <th>Batas</th>
                                     <th>Nilai Maksimal</th>
                                     <th>Tipe</th>
                                     <th>Status</th>

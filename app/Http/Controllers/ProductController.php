@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\TefaUnit;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class ProductController extends Controller
 {
     /** Display a listing of the resource. */
-    public function index(Request $request): \Illuminate\View\View
+    public function index(Request $request): View
     {
         abort_unless(Gate::allows('view.products'), 403);
 
@@ -29,8 +30,7 @@ class ProductController extends Controller
             ->when($tefaUnitId !== '', fn ($query) => $query->where('tefa_unit_id', $tefaUnitId))
             ->when(in_array($status, ['available', 'out_of_stock', 'discontinued'], true), fn ($query) => $query->where('status', $status))
             ->orderBy('name')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         $tefaUnits = TefaUnit::active()->get();
 
@@ -38,7 +38,7 @@ class ProductController extends Controller
     }
 
     /** Show the create form. */
-    public function create(): \Illuminate\View\View
+    public function create(): View
     {
         abort_unless(Gate::allows('create.products'), 403);
 
@@ -48,7 +48,7 @@ class ProductController extends Controller
     }
 
     /** Store a new resource in storage. */
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         abort_unless(Gate::allows('create.products'), 403);
 
@@ -61,7 +61,7 @@ class ProductController extends Controller
     }
 
     /** Show the specified resource. */
-    public function show(Product $product): \Illuminate\View\View
+    public function show(Product $product): View
     {
         abort_unless(Gate::allows('view.products'), 403);
 
@@ -71,7 +71,7 @@ class ProductController extends Controller
     }
 
     /** Show the edit form for the specified resource. */
-    public function edit(Product $product): \Illuminate\View\View
+    public function edit(Product $product): View
     {
         abort_unless(Gate::allows('update.products'), 403);
 
@@ -81,7 +81,7 @@ class ProductController extends Controller
     }
 
     /** Update the specified resource in storage. */
-    public function update(Request $request, Product $product): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, Product $product): RedirectResponse
     {
         abort_unless(Gate::allows('update.products'), 403);
 
@@ -93,4 +93,21 @@ class ProductController extends Controller
             ->with('success', 'Produk berhasil diperbarui.');
     }
 
-    /**\n     * Validate a product payload.\n     */\n    private function validateProduct(Request $request, ?Product $product = null): array\n    {\n        return $request->validate([\n            'tefa_unit_id' => ['required', 'exists:tefa_units,id'],\n            'name' => ['required', 'string', 'max:255'],\n            'code' => ['required', 'string', 'max:50', 'unique:products,code,' . $product?->getKey()],\n            'description' => ['nullable', 'string'],\n            'base_price' => ['nullable', 'numeric', 'min:0'],\n            'stock' => ['nullable', 'integer', 'min:0'],\n            'status' => ['required', 'string', 'in:available,out_of_stock,discontinued'],\n        ]);\n    }\n}
+    /**
+     * Validate a product payload.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateProduct(Request $request, ?Product $product = null): array
+    {
+        return $request->validate([
+            'tefa_unit_id' => ['required', 'exists:tefa_units,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:50', 'unique:products,code,'.$product?->getKey()],
+            'description' => ['nullable', 'string'],
+            'base_price' => ['nullable', 'numeric', 'min:0'],
+            'stock' => ['nullable', 'integer', 'min:0'],
+            'status' => ['required', 'string', 'in:available,out_of_stock,discontinued'],
+        ]);
+    }
+}

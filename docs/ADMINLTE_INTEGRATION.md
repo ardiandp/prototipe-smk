@@ -78,9 +78,15 @@ Dari CSS/JS yang tersedia di theme:
 - Alert/modal: Bootstrap 5 components yang termasuk dalam bundle CSS
 - JS: push menu, treeview, sidebar search, color mode, overlay scrollbar hooks
 
-Komponen yang memerlukan plugin tambahan tidak dipakai hingga plugin tersedia di dalam theme atau ditambahkan dengan persetujuan.
+## 5. Fitur tema dan tabel aplikasi
 
-## 5. Perubahan file
+- Layout AdminLTE menggunakan color mode bawaan AdminLTE 4. Tombol `Terang` dan `Gelap` memakai `data-bs-theme-value` dan pilihan disimpan oleh theme di `localStorage`.
+- Sidebar mengikuti tema aktif, bukan dipaksa selalu gelap.
+- Tabel berbasis Bootstrap diinisialisasi dengan DataTables Bootstrap 5 dari `resources/js/admin.js`; teks pencarian, pagination, dan pesan tabel menggunakan Bahasa Indonesia.
+- DataTables dikemas melalui Vite menggunakan dependency `datatables.net-bs5`. Jalankan `npm run build` setelah perubahan asset.
+- Daftar yang memakai DataTables mengambil seluruh hasil query terfilter untuk pencarian/pagination sisi browser; sesuai lingkup prototipe sekolah tunggal.
+
+## 6. Perubahan file
 
 | File | Perubahan |
 |---|---|
@@ -89,7 +95,7 @@ Komponen yang memerlukan plugin tambahan tidak dipakai hingga plugin tersedia di
 
 Tidak ada file di `public/theme/adminlte/` yang diubah.
 
-## 6. Pengujian
+## 7. Pengujian
 
 Perintah:
 

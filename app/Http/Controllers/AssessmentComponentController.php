@@ -2,18 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\AssessmentComponent;
 use App\Models\Assignment;
-use App\Models\AssessmentGrade;
-use App\Models\Student;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class AssessmentComponentController extends Controller
 {
     /** Display a listing of the resource. */
-    public function index(Request $request): \Illuminate\View\View
+    public function index(Request $request): View
     {
         abort_unless(Gate::allows('view.assessment_components'), 403);
 
@@ -33,8 +32,7 @@ class AssessmentComponentController extends Controller
             ->with(['assignment', 'grades.student'])
             ->active()
             ->orderBy('name')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         $assignments = Assignment::active()->get();
 
@@ -42,7 +40,7 @@ class AssessmentComponentController extends Controller
     }
 
     /** Show the create form. */
-    public function create(): \Illuminate\View\View
+    public function create(): View
     {
         abort_unless(Gate::allows('create.assessment_components'), 403);
 
@@ -52,7 +50,7 @@ class AssessmentComponentController extends Controller
     }
 
     /** Store a new resource in storage. */
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         abort_unless(Gate::allows('create.assessment_components'), 403);
 
@@ -65,7 +63,7 @@ class AssessmentComponentController extends Controller
     }
 
     /** Show the specified resource. */
-    public function show(AssessmentComponent $component): \Illuminate\View\View
+    public function show(AssessmentComponent $component): View
     {
         abort_unless(Gate::allows('view.assessment_components'), 403);
 
@@ -75,7 +73,7 @@ class AssessmentComponentController extends Controller
     }
 
     /** Show the edit form for the specified resource. */
-    public function edit(AssessmentComponent $component): \Illuminate\View\View
+    public function edit(AssessmentComponent $component): View
     {
         abort_unless(Gate::allows('update.assessment_components'), 403);
 
@@ -85,7 +83,7 @@ class AssessmentComponentController extends Controller
     }
 
     /** Update the specified resource in storage. */
-    public function update(Request $request, AssessmentComponent $component): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, AssessmentComponent $component): RedirectResponse
     {
         abort_unless(Gate::allows('update.assessment_components'), 403);
 
@@ -97,4 +95,21 @@ class AssessmentComponentController extends Controller
             ->with('success', 'Komponen assessmen berhasil diperbarui.');
     }
 
-    /**\n     * Validate an assessment component payload.\n     */\n    private function validateAssessmentComponent(Request $request, ?AssessmentComponent $component = null): array\n    {\n        return $request->validate([\n            'assignment_id' => ['required', 'exists:assignments,id'],\n            'name' => ['required', 'string', 'max:255'],\n            'description' => ['nullable', 'string'],\n            'weight' => ['required', 'numeric', 'min:0', 'max:100'],\n            'score_range_min' => ['nullable', 'integer', 'min:0'],\n            'score_range_max' => ['nullable', 'integer', 'min:1'],\n            'status' => ['required', 'string', 'in:active,pending,submitted,approved'],\n        ]);\n    }\n}
+    /**
+     * Validate an assessment component payload.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateAssessmentComponent(Request $request, ?AssessmentComponent $component = null): array
+    {
+        return $request->validate([
+            'assignment_id' => ['required', 'exists:assignments,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'weight' => ['required', 'numeric', 'min:0', 'max:100'],
+            'score_range_min' => ['nullable', 'integer', 'min:0'],
+            'score_range_max' => ['nullable', 'integer', 'min:1'],
+            'status' => ['required', 'string', 'in:active,pending,submitted,approved'],
+        ]);
+    }
+}

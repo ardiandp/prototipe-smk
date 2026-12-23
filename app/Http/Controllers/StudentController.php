@@ -32,8 +32,7 @@ class StudentController extends Controller
             })
             ->when(in_array($status, Student::STATUSES, true), fn ($query) => $query->where('status', $status))
             ->orderBy('full_name')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         return view('students.index', compact('students', 'search', 'status'));
     }

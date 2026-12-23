@@ -71,10 +71,5 @@
             </tbody>
         </table>
     </div>
-    @if ($guardians->hasPages())
-        <div class="card-footer">
-            {{ $guardians->links('pagination::bootstrap-5') }}
-        </div>
-    @endif
 </div>
 @endsection

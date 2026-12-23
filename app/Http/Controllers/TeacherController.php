@@ -28,8 +28,7 @@ class TeacherController extends Controller
             })
             ->when(in_array($status, Teacher::STATUSES, true), fn ($query) => $query->where('status', $status))
             ->orderBy('full_name')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         return view('teachers.index', compact('teachers', 'search', 'status'));
     }

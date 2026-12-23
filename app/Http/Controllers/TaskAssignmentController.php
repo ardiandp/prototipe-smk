@@ -2,19 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\TaskAssignment;
 use App\Models\WorkOrder;
-use App\Models\Student;
-use App\Models\Teacher;
-use App\Models\Material;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class TaskAssignmentController extends Controller
 {
     /** Display a listing of the resource. */
-    public function index(Request $request): \Illuminate\View\View
+    public function index(Request $request): View
     {
         abort_unless(Gate::allows('view.task_assignments'), 403);
 
@@ -27,7 +25,7 @@ class TaskAssignmentController extends Controller
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('task_name', 'like', "%{$search}%")
-                        ->orWhereHas('student', fn ($q) => $q->where('full_name', 'like', "%{$search%")));
+                        ->orWhereHas('student', fn ($q) => $q->where('full_name', 'like', "%{$search}%"));
                 });
             })
             ->when($workOrderId !== '', fn ($query) => $query->where('work_order_id', $workOrderId))
@@ -35,8 +33,7 @@ class TaskAssignmentController extends Controller
             ->when(in_array($status, ['pending', 'in_progress', 'completed', 'failed'], true), fn ($query) => $query->where('status', $status))
             ->with(['student', 'workOrder'])
             ->orderBy('created_at', 'desc')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         $workOrders = WorkOrder::active()->get();
 
@@ -44,7 +41,7 @@ class TaskAssignmentController extends Controller
     }
 
     /** Show the create form. */
-    public function create(): \Illuminate\View\View
+    public function create(): View
     {
         abort_unless(Gate::allows('create.task_assignments'), 403);
 
@@ -54,7 +51,7 @@ class TaskAssignmentController extends Controller
     }
 
     /** Store a new resource in storage. */
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         abort_unless(Gate::allows('create.task_assignments'), 403);
 
@@ -67,7 +64,7 @@ class TaskAssignmentController extends Controller
     }
 
     /** Show the specified resource. */
-    public function show(TaskAssignment $taskAssignment): \Illuminate\View\View
+    public function show(TaskAssignment $taskAssignment): View
     {
         abort_unless(Gate::allows('view.task_assignments'), 403);
 
@@ -77,7 +74,7 @@ class TaskAssignmentController extends Controller
     }
 
     /** Show the edit form for the specified resource. */
-    public function edit(TaskAssignment $taskAssignment): \Illuminate\View\View
+    public function edit(TaskAssignment $taskAssignment): View
     {
         abort_unless(Gate::allows('update.task_assignments'), 403);
 
@@ -87,7 +84,7 @@ class TaskAssignmentController extends Controller
     }
 
     /** Update the specified resource in storage. */
-    public function update(Request $request, TaskAssignment $taskAssignment): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, TaskAssignment $taskAssignment): RedirectResponse
     {
         abort_unless(Gate::allows('update.task_assignments'), 403);
 
@@ -99,4 +96,21 @@ class TaskAssignmentController extends Controller
             ->with('success', 'Tugas berhasil diupdate.');
     }
 
-    /**\n     * Validate a task assignment payload.\n     */\n    private function validateTaskAssignment(Request $request, ?TaskAssignment $taskAssignment = null): array\n    {\n        return $request->validate([\n            'work_order_id' => ['required', 'exists:work_orders,id'],\n            'student_id' => ['required', 'exists:students,id'],\n            'teacher_id' => ['nullable', 'exists:teachers,id'],\n            'material_id' => ['nullable', 'exists:materials,id'],\n            'task_name' => ['required', 'string', 'max:255'],\n            'instructions' => ['nullable', 'string'],\n            'status' => ['required', 'string', 'in:pending,in_progress,completed,failed'],\n        ]);\n    }\n}
+    /**
+     * Validate a task assignment payload.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateTaskAssignment(Request $request, ?TaskAssignment $taskAssignment = null): array
+    {
+        return $request->validate([
+            'work_order_id' => ['required', 'exists:work_orders,id'],
+            'student_id' => ['required', 'exists:students,id'],
+            'teacher_id' => ['nullable', 'exists:teachers,id'],
+            'material_id' => ['nullable', 'exists:materials,id'],
+            'task_name' => ['required', 'string', 'max:255'],
+            'instructions' => ['nullable', 'string'],
+            'status' => ['required', 'string', 'in:pending,in_progress,completed,failed'],
+        ]);
+    }
+}
