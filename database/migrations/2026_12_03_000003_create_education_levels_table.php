@@ -9,13 +9,11 @@ return new class extends Migration
     /** Run the migrations. */
     public function up(): void
     {
-        Schema::create('competencies', function (Blueprint $table) {
+        Schema::create('education_levels', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('department_id')->constrained()->onDelete('cascade');
-            $table->string('code')->unique();
+            $table->string('code')->unique()->comment('X/XI/XII');
             $table->string('name');
-            $table->text('description')->nullable();
-            $table->boolean('status')->default(true);
+            $table->integer('sort_order');
             $table->timestamps();
         });
     }
@@ -23,6 +21,6 @@ return new class extends Migration
     /** Reverse the migrations. */
     public function down(): void
     {
-        Schema::dropIfExists('competencies');
+        Schema::dropIfExists('education_levels');
     }
 };

@@ -7,6 +7,51 @@
         </li>
 
         @auth
+            @canany(['view.departments', 'view.competencies', 'view.education-levels', 'view.classes', 'view.classrooms'])
+                <li class="nav-item {{ request()->routeIs('departments.*', 'competencies.*', 'education-levels.*', 'classes.*', 'classrooms.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('departments.*', 'competencies.*', 'education-levels.*', 'classes.*', 'classrooms.*') ? 'active' : '' }}">
+                        <p>Master Data <span class="nav-arrow">&#8250;</span></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        @can('view.departments')
+                            <li class="nav-item">
+                                <a href="{{ route('departments.index') }}" class="nav-link {{ request()->routeIs('departments.*') ? 'active' : '' }}">
+                                    <p>Jurusan</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.competencies')
+                            <li class="nav-item">
+                                <a href="{{ route('competencies.index') }}" class="nav-link {{ request()->routeIs('competencies.*') ? 'active' : '' }}">
+                                    <p>Kompetensi Keahlian</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.education-levels')
+                            <li class="nav-item">
+                                <a href="{{ route('education-levels.index') }}" class="nav-link {{ request()->routeIs('education-levels.*') ? 'active' : '' }}">
+                                    <p>Tingkat</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.classes')
+                            <li class="nav-item">
+                                <a href="{{ route('classes.index') }}" class="nav-link {{ request()->routeIs('classes.*') ? 'active' : '' }}">
+                                    <p>Kelas/Rombel</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.classrooms')
+                            <li class="nav-item">
+                                <a href="{{ route('classrooms.index') }}" class="nav-link {{ request()->routeIs('classrooms.*') ? 'active' : '' }}">
+                                    <p>Ruang</p>
+                                </a>
+                            </li>
+                        @endcan
+                    </ul>
+                </li>
+            @endcanany
+
             @canany(['view.academic-years', 'view.semesters'])
                 <li class="nav-item {{ request()->routeIs('academic-years.*', 'semesters.*') ? 'menu-open' : '' }}">
                     <a href="#" class="nav-link {{ request()->routeIs('academic-years.*', 'semesters.*') ? 'active' : '' }}">

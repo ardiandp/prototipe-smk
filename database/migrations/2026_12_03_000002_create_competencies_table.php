@@ -9,8 +9,9 @@ return new class extends Migration
     /** Run the migrations. */
     public function up(): void
     {
-        Schema::create('departments', function (Blueprint $table) {
+        Schema::create('competencies', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('department_id')->constrained('departments')->restrictOnDelete();
             $table->string('code')->unique();
             $table->string('name');
             $table->text('description')->nullable();
@@ -22,6 +23,6 @@ return new class extends Migration
     /** Reverse the migrations. */
     public function down(): void
     {
-        Schema::dropIfExists('departments');
+        Schema::dropIfExists('competencies');
     }
 };

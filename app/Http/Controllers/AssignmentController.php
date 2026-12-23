@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Assignment;
-use App\Models\Class as ClassModel;
+use App\Models\SchoolClass;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -34,7 +34,7 @@ class AssignmentController extends Controller
             ->orderBy('open_at', 'desc')
             ->get();
 
-        $classes = ClassModel::active()->get();
+        $classes = SchoolClass::active()->get();
 
         return view('assignments.index', compact('assignments', 'search', 'status', 'classes'));
     }
@@ -44,7 +44,7 @@ class AssignmentController extends Controller
     {
         abort_unless(Gate::allows('create.assignments'), 403);
 
-        $classes = ClassModel::active()->get();
+        $classes = SchoolClass::active()->get();
 
         return view('assignments.create', compact('classes'));
     }
@@ -77,7 +77,7 @@ class AssignmentController extends Controller
     {
         abort_unless(Gate::allows('update.assignments'), 403);
 
-        $classes = ClassModel::active()->get();
+        $classes = SchoolClass::active()->get();
 
         return view('assignments.edit', compact('assignment', 'classes'));
     }

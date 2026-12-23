@@ -9,11 +9,11 @@ return new class extends Migration
     /** Run the migrations. */
     public function up(): void
     {
-        Schema::create('education_levels', function (Blueprint $table) {
+        Schema::create('curricula', function (Blueprint $table) {
             $table->id();
-            $table->string('code')->unique()->comment('X/XI/XII');
+            $table->foreignId('academic_year_id')->constrained()->onDelete('cascade');
             $table->string('name');
-            $table->integer('sort_order');
+            $table->enum('status', ['draft', 'active', 'archived'])->default('draft');
             $table->timestamps();
         });
     }
@@ -21,6 +21,6 @@ return new class extends Migration
     /** Reverse the migrations. */
     public function down(): void
     {
-        Schema::dropIfExists('education_levels');
+        Schema::dropIfExists('curricula');
     }
 };

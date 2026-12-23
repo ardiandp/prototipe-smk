@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Class as ClassModel;
 use App\Models\Classroom;
 use App\Models\PeriodSlot;
 use App\Models\ScheduleOccurrence;
+use App\Models\SchoolClass;
 use App\Models\Teacher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +38,7 @@ class ScheduleOccurrenceController extends Controller
         $teachers = Teacher::all();
         $classrooms = Classroom::all();
         $periodSlots = PeriodSlot::all();
-        $classes = ClassModel::active()->get();
+        $classes = SchoolClass::active()->get();
 
         return view('schedule_occurrences.index', compact('scheduleOccurrences', 'search', 'status', 'teachers', 'classrooms', 'periodSlots', 'classes'));
     }
@@ -51,7 +51,7 @@ class ScheduleOccurrenceController extends Controller
         $teachers = Teacher::all();
         $classrooms = Classroom::all();
         $periodSlots = PeriodSlot::all();
-        $classes = ClassModel::active()->get();
+        $classes = SchoolClass::active()->get();
 
         return view('schedule_occurrences.create', compact('teachers', 'classrooms', 'periodSlots', 'classes'));
     }
@@ -69,7 +69,7 @@ class ScheduleOccurrenceController extends Controller
         $classroomId = $validated['classroom_id'];
         $periodSlotId = $validated['period_slot_id'];
 
-        $class = ClassModel::find($classId);
+        $class = SchoolClass::find($classId);
         $teacher = Teacher::find($teacherId);
         $classroom = Classroom::find($classroomId);
         $periodSlot = PeriodSlot::find($periodSlotId);

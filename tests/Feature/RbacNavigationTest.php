@@ -35,6 +35,12 @@ class RbacNavigationTest extends TestCase
         $response->assertSee('Wali');
         $response->assertSee('Kepegawaian');
         $response->assertSee('Guru');
+        $response->assertSee('Master Data');
+        $response->assertSee('Jurusan');
+        $response->assertSee('Kompetensi Keahlian');
+        $response->assertSee('Tingkat');
+        $response->assertSee('Kelas/Rombel');
+        $response->assertSee('Ruang');
         $response->assertSee('Pengguna');
         $response->assertSee('Role');
         $response->assertSee('Permission');
@@ -52,6 +58,11 @@ class RbacNavigationTest extends TestCase
         $response->assertDontSee('Daftar Pengguna');
         $response->assertDontSee('Atur Permission');
         $response->assertDontSee('Pengaturan');
+        $response->assertDontSee('Master Data');
+        $response->assertDontSee('Jurusan');
+        $response->assertDontSee('Kompetensi Keahlian');
+        $response->assertDontSee('Kelas/Rombel');
+        $response->assertDontSee('Ruang');
     }
 
     public function test_teacher_cannot_access_management_urls_directly(): void

@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('schedule_occurrences', function (Blueprint $table) {
             $table->id();
             $table->foreignId('class_id')->constrained('classes')->onDelete('cascade');
-            $table->foreignId('teacher_id')->constrained('users')->onDelete('set null')->nullable();
+            $table->foreignId('teacher_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('classroom_id')->constrained()->onDelete('cascade');
             $table->foreignId('period_slot_id')->constrained()->onDelete('cascade');
             $table->string('day_of_week'); // 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'

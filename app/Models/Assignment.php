@@ -25,7 +25,7 @@ class Assignment extends Model
 
     public function class(): BelongsTo
     {
-        return $this->belongsTo(Class::class);
+        return $this->belongsTo(SchoolClass::class, 'class_id');
     }
 
     public function teacher(): BelongsTo

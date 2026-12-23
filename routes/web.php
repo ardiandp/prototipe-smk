@@ -1,6 +1,11 @@
 <?php
 
 use App\Http\Controllers\AcademicYearController;
+use App\Http\Controllers\ClassController;
+use App\Http\Controllers\ClassroomController;
+use App\Http\Controllers\CompetencyController;
+use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\EducationLevelController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
@@ -44,6 +49,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/teachers/{teacher}/deactivate', [TeacherController::class, 'deactivate'])
         ->name('teachers.deactivate');
     Route::resource('teachers', TeacherController::class);
+
+    Route::patch('/departments/{department}/deactivate', [DepartmentController::class, 'deactivate'])
+        ->name('departments.deactivate');
+    Route::resource('departments', DepartmentController::class)->except(['show']);
+
+    Route::patch('/competencies/{competency}/deactivate', [CompetencyController::class, 'deactivate'])
+        ->name('competencies.deactivate');
+    Route::resource('competencies', CompetencyController::class)->except(['show']);
+
+    Route::resource('education-levels', EducationLevelController::class)->except(['show']);
+
+    Route::patch('/classes/{schoolClass}/deactivate', [ClassController::class, 'deactivate'])
+        ->name('classes.deactivate');
+    Route::resource('classes', ClassController::class)->parameters(['classes' => 'schoolClass']);
+
+    Route::patch('/classrooms/{classroom}/deactivate', [ClassroomController::class, 'deactivate'])
+        ->name('classrooms.deactivate');
+    Route::resource('classrooms', ClassroomController::class)->except(['show']);
 });
 
 Route::middleware('auth')->group(function () {

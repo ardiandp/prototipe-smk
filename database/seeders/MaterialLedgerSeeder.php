@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\MaterialLedger;
 use App\Models\Material;
-use App\Models\WorkOrder;
+use App\Models\MaterialLedger;
 use App\Models\User;
+use App\Models\WorkOrder;
 use Illuminate\Database\Seeder;
 
 class MaterialLedgerSeeder extends Seeder
@@ -14,13 +14,15 @@ class MaterialLedgerSeeder extends Seeder
     {
         $materials = Material::all()->pluck('id');
         $workOrders = WorkOrder::all()->pluck('id');
-        $teachers = User::where('role', 'teacher')->pluck('id');
+        $teachers = User::query()->pluck('id');
+        $firstTeacher = $teachers->first();
+        $randomTeacher = $teachers->isNotEmpty() ? $teachers->random() : null;
 
         $ledgerEntries = [
             [
                 'material_id' => $materials->first(),
                 'work_order_id' => $workOrders->first(),
-                'teacher_id' => $teachers->first(),
+                'teacher_id' => $firstTeacher,
                 'type' => 'issue',
                 'quantity' => 10,
                 'balance_after' => 90,
@@ -29,7 +31,7 @@ class MaterialLedgerSeeder extends Seeder
             [
                 'material_id' => $materials->random(),
                 'work_order_id' => null,
-                'teacher_id' => $teachers->random(),
+                'teacher_id' => $randomTeacher,
                 'type' => 'return',
                 'quantity' => 5,
                 'balance_after' => 105,

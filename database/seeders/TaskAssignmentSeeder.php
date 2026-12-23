@@ -2,11 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Models\TaskAssignment;
-use App\Models\WorkOrder;
-use App\Models\Student;
-use App\Models\Teacher;
 use App\Models\Material;
+use App\Models\Student;
+use App\Models\TaskAssignment;
+use App\Models\User;
+use App\Models\WorkOrder;
 use Illuminate\Database\Seeder;
 
 class TaskAssignmentSeeder extends Seeder
@@ -15,7 +15,7 @@ class TaskAssignmentSeeder extends Seeder
     {
         $workOrders = WorkOrder::all()->pluck('id');
         $students = Student::inRandomOrder()->take(5)->pluck('id');
-        $teachers = Teacher::inRandomOrder()->take(3)->pluck('id');
+        $teachers = User::inRandomOrder()->take(3)->pluck('id');
         $materials = Material::inRandomOrder()->take(3)->pluck('id');
 
         $taskAssignments = [

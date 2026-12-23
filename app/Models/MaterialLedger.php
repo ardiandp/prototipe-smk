@@ -12,6 +12,8 @@ class MaterialLedger extends Model
 {
     use HasFactory;
 
+    protected $table = 'material_ledger';
+
     protected $fillable = [
         'material_id',
         'work_order_id',
