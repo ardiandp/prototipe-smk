@@ -98,6 +98,10 @@ class AcademicYearController extends Controller
             return back()->withErrors(['status' => 'Tahun ajaran masih memiliki semester dan tidak dapat dihapus.']);
         }
 
+        if ($academicYear->enrollments()->exists()) {
+            return back()->withErrors(['status' => 'Tahun ajaran masih direferensikan oleh enrollment siswa dan tidak dapat dihapus.']);
+        }
+
         $academicYear->delete();
 
         return redirect()->route('academic-years.index')

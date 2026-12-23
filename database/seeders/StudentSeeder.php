@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\ClassEnrollment;
 use App\Models\Guardian;
 use App\Models\Student;
 use Illuminate\Database\Seeder;
@@ -19,13 +20,15 @@ class StudentSeeder extends Seeder
             return;
         }
 
+        ClassEnrollment::query()->delete();
+
         Student::query()->withTrashed()->forceDelete();
 
         $relationships = ['Ayah', 'Ibu', 'Wali'];
 
         $students = Student::factory()
             ->count(24)
-            ->sequence(function ($sequence) use ($guardians, $relationships) {
+            ->sequence(function ($sequence) use ($guardians) {
                 $index = $sequence->index;
                 $guardian = $guardians[$index % $guardians->count()];
 

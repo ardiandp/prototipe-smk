@@ -108,6 +108,12 @@ class SemesterController extends Controller
 
         $this->guardClosedSemester($semester);
 
+        if ($semester->enrollments()->exists()) {
+            return back()->withErrors([
+                'semester' => 'Semester masih direferensikan oleh enrollment siswa dan tidak dapat dihapus.',
+            ]);
+        }
+
         $semester->delete();
 
         return redirect()->route('semesters.index')

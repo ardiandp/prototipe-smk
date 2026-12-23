@@ -69,6 +69,28 @@ Pengujian:
 - `php artisan migrate:fresh --seed` SQLite berhasil.
 - `vendor/bin/pint --dirty --format agent` lolos.
 
+## P1-012 - Student enrollment (DONE)
+
+Deliverable: enrollment CRUD/history dan aksi transfer.
+Acceptance: enrollment aktif yang beririsan ditolak.
+
+Perubahan:
+- Migration `class_enrollments` dengan FK `student_id`, `class_id`, `academic_year_id`, `semester_id` (nullable), `start_date`, `end_date` (nullable), `status`, `notes`, timestamps, serta indeks siswa/kelas/tahun ajaran/semester/status; FK master memakai `restrictOnDelete()`.
+- Model `ClassEnrollment` dengan relasi `student`, `schoolClass`, `academicYear`, `semester` dan scope `active()`; relasi `Student::enrollments()`, `SchoolClass::enrollments()`, `SchoolClass::students()` (pivot `class_enrollments`), `AcademicYear::enrollments()`, dan `Semester::enrollments()`.
+- `ClassEnrollmentController` dengan daftar (pencarian siswa/kelas, filter tahun ajaran, semester, kelas, siswa, status), CRUD, detail dengan tabel riwayat enrollment siswa, form transfer, dan aksi transfer transaksional (menutup enrollment lama dengan status `transferred` dan membuat enrollment baru `active` tanpa menimpa riwayat).
+- Validasi FK, status, tanggal (`end_date` setelah/sama dengan `start_date`), semester harus milik tahun ajaran terpilih, siswa/kelas aktif untuk enrollment baru, serta penolakan enrollment aktif yang beririsan pada tahun ajaran yang sama.
+- Route `class-enrollments.*` termasuk `class-enrollments.transfer` dan `class-enrollments.transfer.store`; permission `view/create/update/delete.class-enrollments` terdaftar di `RolePermissionSeeder` dan `AppServiceProvider` (admin penuh, principal/curriculum hanya view, teacher ditolak).
+- View Blade AdminLTE `class_enrollments.*` (daftar, form tambah/ubah dengan peringatan overlap, detail + riwayat, form transfer) dan riwayat enrollment pada detail siswa; sidebar grup **Akademik** ditambah **Enrollment Siswa**.
+- Proteksi hapus kelas, tahun ajaran, dan semester yang masih direferensikan enrollment.
+- Factory `ClassEnrollmentFactory`, `ClassEnrollmentSeeder` (22 enrollment aktif tersebar di 9 kelas untuk tahun ajaran/semester aktif), dan pembersihan enrollment pada `StudentSeeder`; terdaftar di `DatabaseSeeder`.
+
+Pengujian:
+- `php artisan test --filter='StudentEnrollmentTest'` -> 17 tests / 225 assertions, lolos.
+- `php artisan test --filter='RbacNavigationTest'` -> 5 tests / 63 assertions, lolos.
+- Full suite: `php artisan test` -> 163 tests / 1116 assertions, lolos.
+- `php artisan migrate:fresh --seed` SQLite berhasil; 22 enrollment aktif tersebar di 9 kelas.
+- `vendor/bin/pint --dirty --format agent` lolos.
+
 ## Langkah Selanjutnya
-- Lanjut P1-012 - Student enrollment sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Lanjut P1-013 - Homeroom assignment sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

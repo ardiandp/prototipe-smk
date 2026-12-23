@@ -92,4 +92,65 @@
         @endcan
     </div>
 </div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0">Riwayat Enrollment</h3>
+        @can('create.class-enrollments')
+            @if ($student->status === 'active')
+                <a href="{{ route('class-enrollments.create', ['student_id' => $student->id]) }}" class="btn btn-primary btn-sm">Tambah Enrollment</a>
+            @endif
+        @endcan
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Kelas</th>
+                    <th>Tahun Ajaran</th>
+                    <th>Semester</th>
+                    <th>Periode</th>
+                    <th>Status</th>
+                    <th>Catatan</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($student->enrollments as $enrollment)
+                    <tr>
+                        <td class="fw-semibold">{{ $enrollment->schoolClass?->name ?? '-' }}</td>
+                        <td>{{ $enrollment->academicYear?->name ?? '-' }}</td>
+                        <td>{{ $enrollment->semester?->name ?? '-' }}</td>
+                        <td>
+                            {{ $enrollment->start_date?->format('d/m/Y') ?? '-' }}
+                            <span class="text-muted">s.d.</span>
+                            {{ $enrollment->end_date?->format('d/m/Y') ?? 'sekarang' }}
+                        </td>
+                        <td>
+                            @php
+                                $enrollmentStatusClass = match ($enrollment->status) {
+                                    'active' => 'text-bg-success',
+                                    'completed' => 'text-bg-primary',
+                                    'transferred' => 'text-bg-warning',
+                                    default => 'text-bg-secondary',
+                                };
+                            @endphp
+                            <span class="badge {{ $enrollmentStatusClass }}">{{ ucfirst($enrollment->status) }}</span>
+                        </td>
+                        <td>{{ $enrollment->notes ?: '-' }}</td>
+                        <td class="text-end">
+                            @can('view.class-enrollments')
+                                <a href="{{ route('class-enrollments.show', $enrollment) }}" class="btn btn-sm btn-outline-secondary">Detail</a>
+                            @endcan
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Belum ada riwayat enrollment.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
 @endsection

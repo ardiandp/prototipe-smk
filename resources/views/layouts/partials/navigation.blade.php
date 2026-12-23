@@ -59,9 +59,9 @@
                 </li>
             @endcanany
 
-            @canany(['view.academic-years', 'view.semesters', 'view.curricula', 'view.curriculum-subjects'])
-                <li class="nav-item {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*') ? 'active' : '' }}">
+            @canany(['view.academic-years', 'view.semesters', 'view.curricula', 'view.curriculum-subjects', 'view.class-enrollments'])
+                <li class="nav-item {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*', 'class-enrollments.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('academic-years.*', 'semesters.*', 'curricula.*', 'curriculum-subjects.*', 'class-enrollments.*') ? 'active' : '' }}">
                         <p>Akademik <span class="nav-arrow">&#8250;</span></p>
                     </a>
                     <ul class="nav nav-treeview">
@@ -90,6 +90,13 @@
                             <li class="nav-item">
                                 <a href="{{ route('curriculum-subjects.index') }}" class="nav-link {{ request()->routeIs('curriculum-subjects.*') ? 'active' : '' }}">
                                     <p>Mapping Mata Pelajaran</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.class-enrollments')
+                            <li class="nav-item">
+                                <a href="{{ route('class-enrollments.index') }}" class="nav-link {{ request()->routeIs('class-enrollments.*') ? 'active' : '' }}">
+                                    <p>Enrollment Siswa</p>
                                 </a>
                             </li>
                         @endcan

@@ -92,6 +92,10 @@ class AppServiceProvider extends ServiceProvider
             'create.curriculum-subjects',
             'update.curriculum-subjects',
             'delete.curriculum-subjects',
+            'view.class-enrollments',
+            'create.class-enrollments',
+            'update.class-enrollments',
+            'delete.class-enrollments',
         ];
 
         foreach ($abilities as $ability) {

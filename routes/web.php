@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AcademicYearController;
 use App\Http\Controllers\ClassController;
+use App\Http\Controllers\ClassEnrollmentController;
 use App\Http\Controllers\ClassroomController;
 use App\Http\Controllers\CompetencyController;
 use App\Http\Controllers\CurriculumController;
@@ -77,6 +78,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('curricula', CurriculumController::class);
     Route::resource('curriculum-subjects', CurriculumSubjectController::class)->except(['show']);
+
+    Route::get('/class-enrollments/{classEnrollment}/transfer', [ClassEnrollmentController::class, 'transferForm'])
+        ->name('class-enrollments.transfer');
+    Route::post('/class-enrollments/{classEnrollment}/transfer', [ClassEnrollmentController::class, 'transfer'])
+        ->name('class-enrollments.transfer.store');
+    Route::resource('class-enrollments', ClassEnrollmentController::class);
 });
 
 Route::middleware('auth')->group(function () {

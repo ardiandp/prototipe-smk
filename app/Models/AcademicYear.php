@@ -24,6 +24,11 @@ class AcademicYear extends Model
         return $this->hasMany(Semester::class);
     }
 
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(ClassEnrollment::class);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('status', 'active');

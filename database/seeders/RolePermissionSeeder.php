@@ -82,6 +82,10 @@ class RolePermissionSeeder extends Seeder
             'create.curriculum-subjects' => 'curriculum-subjects',
             'update.curriculum-subjects' => 'curriculum-subjects',
             'delete.curriculum-subjects' => 'curriculum-subjects',
+            'view.class-enrollments' => 'class-enrollments',
+            'create.class-enrollments' => 'class-enrollments',
+            'update.class-enrollments' => 'class-enrollments',
+            'delete.class-enrollments' => 'class-enrollments',
         ];
 
         foreach ($permissions as $name => $module) {
@@ -114,6 +118,7 @@ class RolePermissionSeeder extends Seeder
                 'view.subjects',
                 'view.curricula',
                 'view.curriculum-subjects',
+                'view.class-enrollments',
             ],
             'curriculum' => [
                 'view.school-profile',
@@ -128,6 +133,7 @@ class RolePermissionSeeder extends Seeder
                 'view.subjects',
                 'view.curricula',
                 'view.curriculum-subjects',
+                'view.class-enrollments',
             ],
             'teacher' => [],
             'homeroom_teacher' => [],

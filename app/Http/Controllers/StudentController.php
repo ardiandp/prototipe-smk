@@ -70,7 +70,14 @@ class StudentController extends Controller
     {
         abort_unless(Gate::allows('view.students'), 403);
 
-        $student->load(['guardians', 'user']);
+        $student->load([
+            'guardians',
+            'user',
+            'enrollments' => fn ($query) => $query
+                ->with(['schoolClass', 'academicYear', 'semester'])
+                ->orderByDesc('start_date')
+                ->orderByDesc('id'),
+        ]);
 
         return view('students.show', compact('student'));
     }
