@@ -13,6 +13,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SchoolProfileController;
 use App\Http\Controllers\SemesterController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -67,6 +68,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/classrooms/{classroom}/deactivate', [ClassroomController::class, 'deactivate'])
         ->name('classrooms.deactivate');
     Route::resource('classrooms', ClassroomController::class)->except(['show']);
+
+    Route::patch('/subjects/{subject}/deactivate', [SubjectController::class, 'deactivate'])
+        ->name('subjects.deactivate');
+    Route::resource('subjects', SubjectController::class)->except(['show']);
 });
 
 Route::middleware('auth')->group(function () {

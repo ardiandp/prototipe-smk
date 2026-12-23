@@ -29,6 +29,26 @@ Pengujian:
 - `php artisan migrate:fresh --seed` pada SQLite berhasil; data dummy: 3 jurusan, 4 kompetensi, 3 tingkat, 9 kelas, 10 ruang.
 - Smoke HTTP (login admin): `/departments`, `/competencies`, `/education-levels`, `/classes`, `/classrooms`, form create, detail kelas, dan `/dashboard` semuanya 200; menu Master Data tampil.
 
+## P1-010 — Subject master (DONE)
+
+Deliverable: subjects dan pengelompokan mata pelajaran.
+Acceptance: kode mata pelajaran unik dan status aktif.
+
+Perubahan:
+- Model `Subject` dengan relasi `curriculumSubjects()` dan scope `active()`; migration `curriculum_subjects.subject_id` memakai `restrictOnDelete()` dan `competency_id` nullable.
+- `SubjectController` dengan pencarian kode/nama/kelompok, filter kelompok dan status, CRUD, validasi kode unik (`Rule::unique`), validasi field, proteksi hapus jika sudah dipakai mapping kurikulum, serta aksi deaktivasi.
+- Route `subjects.*` termasuk `subjects.deactivate`.
+- Permission `view/create/update/delete.subjects` terdaftar di `RolePermissionSeeder` dan Gate `AppServiceProvider`; admin penuh, principal/curriculum hanya view.
+- View Blade AdminLTE `subjects.index`, form tambah/ubah dengan saran kelompok, dan menu **Mata Pelajaran** pada sidebar Master Data.
+- Factory `SubjectFactory` dan `SubjectSeeder` deterministik: 26 mata pelajaran pada 4 kelompok (Muatan Nasional, Muatan Kewilayahan, Muatan Peminatan Kejuruan, Muatan Lokal).
+
+Pengujian:
+- `php artisan test --filter='SubjectMasterTest'` → 8 tests / 89 assertions, lolos.
+- Full suite: `php artisan test` → 135 tests / 699 assertions, lolos.
+- `php artisan migrate:fresh --seed` SQLite berhasil; data dummy: 26 mapel, 4 kelompok, semuanya aktif.
+- Smoke HTTP (login admin): `/subjects` dan `/subjects/create` 200; menu Mata Pelajaran dan data dummy tampil.
+- `vendor/bin/pint --dirty --format agent` lolos.
+
 ## Langkah Selanjutnya
-- Lanjut P1-010 — Subject master sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Lanjut P1-011 — Curriculum mapping sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

@@ -12,8 +12,8 @@ return new class extends Migration
         Schema::create('curriculum_subjects', function (Blueprint $table) {
             $table->id();
             $table->foreignId('curriculum_id')->constrained()->onDelete('cascade');
-            $table->foreignId('subject_id')->constrained()->onDelete('cascade');
-            $table->foreignId('competency_id')->constrained()->onDelete('set null');
+            $table->foreignId('subject_id')->constrained()->restrictOnDelete();
+            $table->foreignId('competency_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('education_level_id')->constrained()->onDelete('cascade');
             $table->integer('weekly_hours');
             $table->timestamps();

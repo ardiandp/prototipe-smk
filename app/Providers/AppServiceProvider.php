@@ -80,6 +80,10 @@ class AppServiceProvider extends ServiceProvider
             'create.classrooms',
             'update.classrooms',
             'delete.classrooms',
+            'view.subjects',
+            'create.subjects',
+            'update.subjects',
+            'delete.subjects',
         ];
 
         foreach ($abilities as $ability) {

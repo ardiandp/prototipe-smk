@@ -35,6 +35,7 @@ class DatabaseSeeder extends Seeder
         $this->call(EducationLevelSeeder::class);
         $this->call(ClassroomSeeder::class);
         $this->call(SchoolClassSeeder::class);
+        $this->call(SubjectSeeder::class);
         $this->call(GuardianSeeder::class);
         $this->call(StudentSeeder::class);
         $this->call(TeacherSeeder::class);
