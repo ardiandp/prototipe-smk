@@ -201,6 +201,29 @@ Pengujian:
 - `php artisan migrate:fresh --seed` SQLite berhasil; 1 konfigurasi jadwal dan 1 versi draft v1 ter-seed.
 - `vendor/bin/pint --dirty --format agent` lolos.
 
+## P1-018 - Manual schedule editor (DONE)
+
+Deliverable: weekly schedule UI and CRUD.
+Acceptance: teacher/class/room overlap rejected.
+
+Perubahan:
+- Migration `schedules` dengan FK `schedule_version_id`, `teacher_assignment_id`, `class_id`, `teacher_id`, `subject_id`, `classroom_id`, `start_period_slot_id`, `end_period_slot_id` (`restrictOnDelete()`), `day_of_week`, `status` (draft/published/archived), timestamps, serta indeks hari, kelas, guru, ruang, dan versi.
+- Model `Schedule` dengan relasi versi/penugasan/kelas/guru/mapel/ruang/slot awal-slot akhir, scope `draft()`/`notArchived()`, label status, helper `dayName()` dan `periodRangeLabel()`; relasi balik ditambahkan pada `ScheduleVersion`, `TeacherAssignment`, `SchoolClass`, `Teacher`, `Subject`, `Classroom`, dan `PeriodSlot`.
+- `ScheduleValidator` diperluas: memvalidasi slot awal/akhir aktif bertipe pelajaran, urutan slot, rentang tidak melewati istirahat/upacara/slot nonaktif, ruang/kelas aktif, kapasitas ruang mencukupi kelas, ketersediaan guru di sepanjang rentang slot, serta bentrok guru/kelas/ruang per versi dan hari; menyediakan `validateSchedule()`, `assertScheduleValid()`, dan `detectConflicts()`.
+- `ScheduleController` dengan tampilan grid mingguan per hari dan slot, filter versi/hari/kelas/guru/ruang/pencarian, CRUD entri jadwal (kelas/guru/mapel diturunkan dari penugasan guru), validasi penugasan aktif dan sesuai tahun ajaran/semester versi, penyimpanan entri baru sebagai draft, serta halaman validasi konflik per versi.
+- Entri jadwal yang masih direferensikan tidak dapat dihapus dari `ScheduleVersionController`, `TeacherAssignmentController`, `ClassController`, `ClassroomController`, `PeriodSlotController`, dan `SubjectController`.
+- Route `schedules.*`; permission `view/create/update/delete.schedules` terdaftar di `RolePermissionSeeder` dan `AppServiceProvider` (admin penuh, principal/curriculum hanya view, teacher/homeroom_teacher ditolak); menu **Jadwal Mingguan** dan **Validasi Konflik** pada grup sidebar **Penjadwalan**.
+- View Blade AdminLTE `schedules.index` (grid mingguan), `schedules.create`, `schedules.edit`, `schedules._form`, dan `schedules.conflicts`.
+- Factory `ScheduleFactory` (state `published()`/`archived()`) dan `ScheduleSeeder` deterministik berisi 12 entri draft bebas konflik; terdaftar di `DatabaseSeeder` setelah `TeacherAssignmentSeeder`.
+
+Pengujian:
+- `php artisan test --filter='ManualScheduleTest'` -> 16 tests / 256 assertions, lolos.
+- `php artisan test --filter='ManualScheduleTest|RbacNavigationTest|ScheduleVersionTest|TeacherAvailabilityTest|TimetableConfigurationTest|TeacherAssignmentTest'` -> 71 tests / 1276 assertions, lolos.
+- Full suite: `php artisan test --compact` -> 252 tests / 2586 assertions, lolos (mencakup perubahan working tree lain yang belum di-commit).
+- `php artisan migrate:fresh --seed` SQLite berhasil; 12 entri jadwal draft ter-seed.
+- `php artisan route:list --path=schedules --except-vendor` -> 7 route (`schedules.index/store/conflicts/create/update/destroy/edit`).
+- `vendor/bin/pint --dirty --format agent` lolos.
+
 ## Langkah Selanjutnya
-- Lanjut P1-018 - Manual schedule editor sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Lanjut P1-019 - Schedule publication sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

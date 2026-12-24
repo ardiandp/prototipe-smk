@@ -41,6 +41,12 @@ class Subject extends Model
         return $this->hasMany(TeacherAssignment::class);
     }
 
+    /** Get the weekly schedule entries for this subject. */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
+    }
+
     /** Limit the query to active subjects. */
     public function scopeActive($query)
     {

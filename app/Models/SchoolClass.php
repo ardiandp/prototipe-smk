@@ -52,6 +52,12 @@ class SchoolClass extends Model
         return $this->hasMany(ScheduleOccurrence::class, 'class_id');
     }
 
+    /** Get the weekly schedule entries for this class. */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class, 'class_id');
+    }
+
     /** Get the enrollment records for this class. */
     public function enrollments(): HasMany
     {

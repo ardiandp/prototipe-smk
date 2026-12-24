@@ -58,6 +58,12 @@ class Teacher extends Model
         return $this->hasMany(TeacherAvailability::class);
     }
 
+    /** Get the weekly schedule entries delivered by this teacher. */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
+    }
+
     /** Determine whether the teacher may receive a new normal assignment. */
     public function isAssignable(): bool
     {

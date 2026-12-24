@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'schedule_config_id',
@@ -57,6 +58,12 @@ class ScheduleVersion extends Model
     public function scheduleConfig(): BelongsTo
     {
         return $this->belongsTo(ScheduleConfig::class);
+    }
+
+    /** Get the schedule entries that belong to this version. */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
     }
 
     /** Get the user who created this schedule version. */

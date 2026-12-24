@@ -117,6 +117,12 @@ class ScheduleVersionController extends Controller
     {
         abort_unless(Gate::allows('delete.schedule-versions'), 403);
 
+        if ($scheduleVersion->schedules()->exists()) {
+            return back()->withErrors([
+                'schedule_version' => 'Versi jadwal masih memiliki jadwal mingguan dan tidak dapat dihapus. Hapus entri jadwal terlebih dahulu.',
+            ]);
+        }
+
         $scheduleConfigId = $scheduleVersion->schedule_config_id;
         $scheduleVersion->delete();
 

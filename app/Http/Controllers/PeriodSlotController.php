@@ -79,6 +79,12 @@ class PeriodSlotController extends Controller
     {
         abort_unless(Gate::allows('delete.period-slots'), 403);
 
+        if ($periodSlot->startSchedules()->exists() || $periodSlot->endSchedules()->exists()) {
+            return back()->withErrors([
+                'period_slot' => 'Slot jam pelajaran masih direferensikan oleh jadwal mingguan dan tidak dapat dihapus. Nonaktifkan slot ini sebagai gantinya.',
+            ]);
+        }
+
         if ($periodSlot->scheduleOccurrences()->exists()) {
             return back()->withErrors([
                 'period_slot' => 'Slot jam pelajaran masih direferensikan oleh jadwal dan tidak dapat dihapus. Nonaktifkan slot ini sebagai gantinya.',

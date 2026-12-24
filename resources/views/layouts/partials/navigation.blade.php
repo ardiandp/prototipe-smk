@@ -118,9 +118,9 @@
                 </li>
             @endcanany
 
-            @canany(['view.school-days', 'view.period-slots', 'view.teacher-availabilities', 'view.schedule-configs'])
-                <li class="nav-item {{ request()->routeIs('school-days.*', 'period-slots.*', 'teacher-availabilities.*', 'schedule-configs.*', 'schedule-versions.*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->routeIs('school-days.*', 'period-slots.*', 'teacher-availabilities.*', 'schedule-configs.*', 'schedule-versions.*') ? 'active' : '' }}">
+            @canany(['view.school-days', 'view.period-slots', 'view.teacher-availabilities', 'view.schedule-configs', 'view.schedules'])
+                <li class="nav-item {{ request()->routeIs('school-days.*', 'period-slots.*', 'teacher-availabilities.*', 'schedule-configs.*', 'schedule-versions.*', 'schedules.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('school-days.*', 'period-slots.*', 'teacher-availabilities.*', 'schedule-configs.*', 'schedule-versions.*', 'schedules.*') ? 'active' : '' }}">
                         <p>Penjadwalan <span class="nav-arrow">&#8250;</span></p>
                     </a>
                     <ul class="nav nav-treeview">
@@ -142,6 +142,20 @@
                             <li class="nav-item">
                                 <a href="{{ route('teacher-availabilities.index') }}" class="nav-link {{ request()->routeIs('teacher-availabilities.*') ? 'active' : '' }}">
                                     <p>Ketersediaan Guru</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.schedules')
+                            <li class="nav-item">
+                                <a href="{{ route('schedules.index') }}" class="nav-link {{ request()->routeIs('schedules.index', 'schedules.create', 'schedules.edit') ? 'active' : '' }}">
+                                    <p>Jadwal Mingguan</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.schedules')
+                            <li class="nav-item">
+                                <a href="{{ route('schedules.conflicts') }}" class="nav-link {{ request()->routeIs('schedules.conflicts') ? 'active' : '' }}">
+                                    <p>Validasi Konflik</p>
                                 </a>
                             </li>
                         @endcan

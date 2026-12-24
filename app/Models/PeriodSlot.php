@@ -58,6 +58,18 @@ class PeriodSlot extends Model
         return $this->hasMany(TeacherAvailability::class);
     }
 
+    /** Get the weekly schedule entries that start at this period slot. */
+    public function startSchedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class, 'start_period_slot_id');
+    }
+
+    /** Get the weekly schedule entries that end at this period slot. */
+    public function endSchedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class, 'end_period_slot_id');
+    }
+
     /** Limit the query to active period slots. */
     public function scopeActive($query)
     {

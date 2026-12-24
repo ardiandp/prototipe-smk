@@ -16,6 +16,7 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ScheduleConfigController;
+use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ScheduleVersionController;
 use App\Http\Controllers\SchoolDayController;
 use App\Http\Controllers\SchoolProfileController;
@@ -98,6 +99,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('teacher-availabilities', TeacherAvailabilityController::class)->except(['show']);
     Route::resource('schedule-configs', ScheduleConfigController::class);
     Route::resource('schedule-versions', ScheduleVersionController::class)->except(['show']);
+    Route::get('/schedules/conflicts', [ScheduleController::class, 'conflicts'])->name('schedules.conflicts');
+    Route::resource('schedules', ScheduleController::class)->except(['show']);
 });
 
 Route::middleware('auth')->group(function () {

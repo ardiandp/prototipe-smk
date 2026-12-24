@@ -146,6 +146,12 @@ class TeacherAssignmentController extends Controller
     {
         abort_unless(Gate::allows('delete.teacher-assignments'), 403);
 
+        if ($teacherAssignment->schedules()->exists()) {
+            return back()->withErrors([
+                'teacher_assignment' => 'Penugasan guru masih direferensikan oleh jadwal mingguan dan tidak dapat dihapus. Hapus jadwal terkait terlebih dahulu.',
+            ]);
+        }
+
         $teacherAssignment->delete();
 
         return redirect()->route('teacher-assignments.index')

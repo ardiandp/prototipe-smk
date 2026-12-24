@@ -92,6 +92,12 @@ class SubjectController extends Controller
             ]);
         }
 
+        if ($subject->schedules()->exists()) {
+            return back()->withErrors([
+                'subject' => 'Mata pelajaran masih direferensikan oleh jadwal mingguan dan tidak dapat dihapus. Nonaktifkan mata pelajaran ini sebagai gantinya.',
+            ]);
+        }
+
         if ($subject->teacherAssignments()->exists()) {
             return back()->withErrors([
                 'subject' => 'Mata pelajaran masih direferensikan oleh penugasan guru dan tidak dapat dihapus. Nonaktifkan mata pelajaran ini sebagai gantinya.',

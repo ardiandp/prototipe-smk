@@ -39,6 +39,12 @@ class Classroom extends Model
         return $this->hasMany(ScheduleOccurrence::class, 'classroom_id');
     }
 
+    /** Get the weekly schedule entries that use this classroom. */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class, 'classroom_id');
+    }
+
     /** Limit the query to active classrooms. */
     public function scopeActive($query)
     {

@@ -96,6 +96,12 @@ class ClassController extends Controller
     {
         abort_unless(Gate::allows('delete.classes'), 403);
 
+        if ($schoolClass->schedules()->exists()) {
+            return back()->withErrors([
+                'class' => 'Kelas masih direferensikan oleh jadwal mingguan dan tidak dapat dihapus. Nonaktifkan kelas ini sebagai gantinya.',
+            ]);
+        }
+
         if ($schoolClass->scheduleOccurrences()->exists()) {
             return back()->withErrors([
                 'class' => 'Kelas masih direferensikan oleh jadwal dan tidak dapat dihapus. Nonaktifkan kelas ini sebagai gantinya.',
