@@ -178,6 +178,29 @@ Pengujian:
 - `php artisan migrate:fresh --seed` SQLite berhasil; 2 data ketersediaan guru tidak tersedia ter-seed.
 - `vendor/bin/pint --dirty --format agent` lolos.
 
+## P1-017 - Schedule version (DONE)
+
+Deliverable: schedule config and draft version.
+Acceptance: version numbers unique per config.
+
+Perubahan:
+- Migration `schedule_configs` dengan FK `academic_year_id`/`semester_id` (`restrictOnDelete()`), `name`, `status` (draft/active/archived), timestamps, serta indeks periode dan status.
+- Migration `schedule_versions` dengan FK `schedule_config_id` (`restrictOnDelete()`), `version_number`, `status` (draft/review/published/archived), `created_by` (`restrictOnDelete()`), `published_by` nullable (`nullOnDelete()`), `published_at` nullable, `notes` nullable, timestamps, unique constraint `schedule_config_id + version_number`, serta indeks config dan status.
+- Model `ScheduleConfig` dengan relasi `academicYear`/`semester`/`scheduleVersions`, scope `active()`, daftar status dan label; model `ScheduleVersion` dengan relasi `scheduleConfig`/`creator`/`publisher`, scope `draft()`, daftar status dan label; relasi balik `AcademicYear::scheduleConfigs()` dan `Semester::scheduleConfigs()`.
+- `ScheduleConfigController` dengan daftar (pencarian nama/tahun/semester, filter tahun, semester, status), CRUD, validasi periode (semester harus milik tahun ajaran), status valid, serta otomatis membuat versi draft nomor 1 dalam transaksi saat konfigurasi dibuat.
+- Konfigurasi yang masih memiliki versi tidak dapat dihapus; versi harus dihapus terlebih dahulu.
+- `ScheduleVersionController` dengan daftar (pencarian konfigurasi/tahun/semester, filter konfigurasi dan status), create/update/hapus, versi baru selalu berstatus draft dengan `created_by` pengguna aktif, normalisasi catatan kosong menjadi null, validasi nomor versi 1-9999 dan unik per konfigurasi, saran nomor versi berikutnya di form.
+- Route `schedule-configs.*` dan `schedule-versions.*`; permission `view/create/update/delete.schedule-configs` dan `view/create/update/delete.schedule-versions` terdaftar di `RolePermissionSeeder` dan `AppServiceProvider` (admin penuh, principal/curriculum hanya view, teacher/homeroom_teacher ditolak); menu **Versi dan Publikasi** pada grup sidebar **Penjadwalan**.
+- View Blade AdminLTE `schedule_configs.*` (daftar, detail berisi versi, form tambah/ubah) dan `schedule_versions.*` (daftar, form tambah/ubah).
+- Factory `ScheduleConfigFactory`/`ScheduleVersionFactory` (state draft/review/published/archived) dan `ScheduleConfigSeeder` deterministik berisi 1 konfigurasi aktif dengan 1 versi draft; terdaftar di `DatabaseSeeder` setelah seeder tahun ajaran/semester.
+
+Pengujian:
+- `php artisan test --filter='ScheduleVersionTest'` -> 9 tests / 223 assertions, lolos.
+- `php artisan test --filter='ScheduleVersionTest|RbacNavigationTest'` -> 14 tests / 307 assertions, lolos.
+- Full suite: `php artisan test` -> 236 tests / 2324 assertions, lolos (mencakup perubahan working tree lain yang belum di-commit).
+- `php artisan migrate:fresh --seed` SQLite berhasil; 1 konfigurasi jadwal dan 1 versi draft v1 ter-seed.
+- `vendor/bin/pint --dirty --format agent` lolos.
+
 ## Langkah Selanjutnya
-- Lanjut P1-017 - Schedule version sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Lanjut P1-018 - Manual schedule editor sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

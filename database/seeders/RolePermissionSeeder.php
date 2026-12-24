@@ -106,6 +106,14 @@ class RolePermissionSeeder extends Seeder
             'create.teacher-availabilities' => 'teacher-availabilities',
             'update.teacher-availabilities' => 'teacher-availabilities',
             'delete.teacher-availabilities' => 'teacher-availabilities',
+            'view.schedule-configs' => 'schedule-configs',
+            'create.schedule-configs' => 'schedule-configs',
+            'update.schedule-configs' => 'schedule-configs',
+            'delete.schedule-configs' => 'schedule-configs',
+            'view.schedule-versions' => 'schedule-versions',
+            'create.schedule-versions' => 'schedule-versions',
+            'update.schedule-versions' => 'schedule-versions',
+            'delete.schedule-versions' => 'schedule-versions',
         ];
 
         foreach ($permissions as $name => $module) {
@@ -144,6 +152,8 @@ class RolePermissionSeeder extends Seeder
                 'view.school-days',
                 'view.period-slots',
                 'view.teacher-availabilities',
+                'view.schedule-configs',
+                'view.schedule-versions',
             ],
             'curriculum' => [
                 'view.school-profile',
@@ -164,6 +174,8 @@ class RolePermissionSeeder extends Seeder
                 'view.school-days',
                 'view.period-slots',
                 'view.teacher-availabilities',
+                'view.schedule-configs',
+                'view.schedule-versions',
             ],
             'teacher' => [],
             'homeroom_teacher' => [],

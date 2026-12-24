@@ -118,9 +118,9 @@
                 </li>
             @endcanany
 
-            @canany(['view.school-days', 'view.period-slots', 'view.teacher-availabilities'])
-                <li class="nav-item {{ request()->routeIs('school-days.*', 'period-slots.*', 'teacher-availabilities.*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->routeIs('school-days.*', 'period-slots.*', 'teacher-availabilities.*') ? 'active' : '' }}">
+            @canany(['view.school-days', 'view.period-slots', 'view.teacher-availabilities', 'view.schedule-configs'])
+                <li class="nav-item {{ request()->routeIs('school-days.*', 'period-slots.*', 'teacher-availabilities.*', 'schedule-configs.*', 'schedule-versions.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('school-days.*', 'period-slots.*', 'teacher-availabilities.*', 'schedule-configs.*', 'schedule-versions.*') ? 'active' : '' }}">
                         <p>Penjadwalan <span class="nav-arrow">&#8250;</span></p>
                     </a>
                     <ul class="nav nav-treeview">
@@ -142,6 +142,13 @@
                             <li class="nav-item">
                                 <a href="{{ route('teacher-availabilities.index') }}" class="nav-link {{ request()->routeIs('teacher-availabilities.*') ? 'active' : '' }}">
                                     <p>Ketersediaan Guru</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.schedule-configs')
+                            <li class="nav-item">
+                                <a href="{{ route('schedule-configs.index') }}" class="nav-link {{ request()->routeIs('schedule-configs.*', 'schedule-versions.*') ? 'active' : '' }}">
+                                    <p>Versi dan Publikasi</p>
                                 </a>
                             </li>
                         @endcan

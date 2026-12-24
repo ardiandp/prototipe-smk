@@ -35,6 +35,11 @@ class Semester extends Model
         return $this->hasMany(TeacherAssignment::class);
     }
 
+    public function scheduleConfigs(): HasMany
+    {
+        return $this->hasMany(ScheduleConfig::class);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('status', 'active');

@@ -15,6 +15,8 @@ use App\Http\Controllers\PeriodSlotController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\ScheduleConfigController;
+use App\Http\Controllers\ScheduleVersionController;
 use App\Http\Controllers\SchoolDayController;
 use App\Http\Controllers\SchoolProfileController;
 use App\Http\Controllers\SemesterController;
@@ -94,6 +96,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('school-days', SchoolDayController::class)->except(['show']);
     Route::resource('period-slots', PeriodSlotController::class)->except(['show']);
     Route::resource('teacher-availabilities', TeacherAvailabilityController::class)->except(['show']);
+    Route::resource('schedule-configs', ScheduleConfigController::class);
+    Route::resource('schedule-versions', ScheduleVersionController::class)->except(['show']);
 });
 
 Route::middleware('auth')->group(function () {
