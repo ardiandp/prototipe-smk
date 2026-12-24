@@ -118,6 +118,30 @@
                 </li>
             @endcanany
 
+            @canany(['view.school-days', 'view.period-slots'])
+                <li class="nav-item {{ request()->routeIs('school-days.*', 'period-slots.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('school-days.*', 'period-slots.*') ? 'active' : '' }}">
+                        <p>Penjadwalan <span class="nav-arrow">&#8250;</span></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        @can('view.school-days')
+                            <li class="nav-item">
+                                <a href="{{ route('school-days.index') }}" class="nav-link {{ request()->routeIs('school-days.*') ? 'active' : '' }}">
+                                    <p>Konfigurasi Hari</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.period-slots')
+                            <li class="nav-item">
+                                <a href="{{ route('period-slots.index') }}" class="nav-link {{ request()->routeIs('period-slots.*') ? 'active' : '' }}">
+                                    <p>Slot Jam Pelajaran</p>
+                                </a>
+                            </li>
+                        @endcan
+                    </ul>
+                </li>
+            @endcanany
+
             @canany(['view.students', 'view.guardians'])
                 <li class="nav-item {{ request()->routeIs('students.*', 'guardians.*') ? 'menu-open' : '' }}">
                     <a href="#" class="nav-link {{ request()->routeIs('students.*', 'guardians.*') ? 'active' : '' }}">

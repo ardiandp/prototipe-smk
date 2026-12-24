@@ -135,6 +135,27 @@ Pengujian:
 - `php artisan migrate:fresh --seed` SQLite berhasil; 71 penugasan guru aktif ter-seed.
 - `vendor/bin/pint --dirty --format agent` dan Pint file baru lolos.
 
+## P1-015 - Timetable configuration (DONE)
+
+Deliverable: konfigurasi hari sekolah dan slot jam pelajaran.
+Acceptance: rentang waktu tidak valid dan slot bertumpang tindih ditolak.
+
+Perubahan:
+- Model `SchoolDay` (`DAY_NAMES`, scope `active()`, cast `is_active` boolean) dan `PeriodSlot` (`SLOT_TYPES` lesson/break/ceremony/other, label tipe, scope `active()`, relasi `scheduleOccurrences()`) memakai tabel existing `school_days` dan `period_slots`.
+- `SchoolDayController` dan `PeriodSlotController` dengan daftar (pencarian dan filter status/tipe), CRUD, validasi unik `day_of_week`/`period_number`, validasi `day_of_week` 1-7 dan `sort_order` minimal 1, validasi tipe slot, validasi format serta rentang `start_time`/`end_time`, dan penolakan overlap slot terhadap seluruh slot existing (kecuali dirinya sendiri saat ubah; slot berdampingan tetap diperbolehkan).
+- Slot yang masih direferensikan `schedule_occurrences` tidak dapat dihapus dan diarahkan untuk dinonaktifkan.
+- Route `school-days.*` dan `period-slots.*`; permission `view/create/update/delete.school-days` dan `view/create/update/delete.period-slots` terdaftar di `RolePermissionSeeder` serta `AppServiceProvider` (admin penuh, principal/curriculum hanya view, teacher/homeroom_teacher ditolak).
+- View Blade AdminLTE `school_days.*` dan `period_slots.*` (daftar, form tambah/ubah) serta grup sidebar **Penjadwalan** berisi **Konfigurasi Hari** dan **Slot Jam Pelajaran**.
+- Factory `SchoolDayFactory`, `PeriodSlotFactory`, `SchoolDaySeeder` (5 hari aktif Senin-Jumat), dan `PeriodSlotSeeder` (13 slot deterministik: 10 pelajaran, 2 istirahat, 1 upacara, tidak bertumpang tindih); terdaftar di `DatabaseSeeder`.
+
+Pengujian:
+- `php artisan test --filter='TimetableConfigurationTest'` -> 15 tests / 325 assertions, lolos.
+- `php artisan test --filter='RbacNavigationTest'` -> 5 tests / 78 assertions, lolos.
+- Full suite: `php artisan test` -> 216 tests / 1918 assertions, lolos.
+- `php artisan migrate:fresh --seed` SQLite berhasil; data dummy hari sekolah dan slot jam ter-seed.
+- `php artisan route:list --path=school-days` dan `--path=period-slots` menampilkan 6 route masing-masing.
+- `vendor/bin/pint --dirty --format agent` lolos.
+
 ## Langkah Selanjutnya
-- Lanjut P1-015 - Timetable configuration sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Lanjut P1-016 - Teacher availability sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

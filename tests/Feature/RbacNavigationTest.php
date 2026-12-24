@@ -34,6 +34,9 @@ class RbacNavigationTest extends TestCase
         $response->assertSee('Enrollment Siswa');
         $response->assertSee('Wali Kelas');
         $response->assertSee('Penugasan Guru');
+        $response->assertSee('Penjadwalan');
+        $response->assertSee('Konfigurasi Hari');
+        $response->assertSee('Slot Jam Pelajaran');
         $response->assertSee('Profil Sekolah');
         $response->assertSee('Kesiswaan');
         $response->assertSee('Siswa');
@@ -65,6 +68,9 @@ class RbacNavigationTest extends TestCase
         $response->assertDontSee('Enrollment Siswa');
         $response->assertDontSee('Wali Kelas');
         $response->assertDontSee('Penugasan Guru');
+        $response->assertDontSee('Penjadwalan');
+        $response->assertDontSee('Konfigurasi Hari');
+        $response->assertDontSee('Slot Jam Pelajaran');
         $response->assertDontSee('Profil Sekolah');
         $response->assertDontSee('Daftar Pengguna');
         $response->assertDontSee('Atur Permission');
@@ -101,6 +107,9 @@ class RbacNavigationTest extends TestCase
         $response->assertSee('Enrollment Siswa');
         $response->assertSee('Wali Kelas');
         $response->assertSee('Penugasan Guru');
+        $response->assertSee('Penjadwalan');
+        $response->assertSee('Konfigurasi Hari');
+        $response->assertSee('Slot Jam Pelajaran');
         $response->assertSee('Profil Sekolah');
         $response->assertDontSee('Role');
         $response->assertDontSee('Permission');

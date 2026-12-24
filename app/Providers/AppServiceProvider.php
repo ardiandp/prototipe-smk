@@ -104,6 +104,14 @@ class AppServiceProvider extends ServiceProvider
             'create.teacher-assignments',
             'update.teacher-assignments',
             'delete.teacher-assignments',
+            'view.school-days',
+            'create.school-days',
+            'update.school-days',
+            'delete.school-days',
+            'view.period-slots',
+            'create.period-slots',
+            'update.period-slots',
+            'delete.period-slots',
         ];
 
         foreach ($abilities as $ability) {

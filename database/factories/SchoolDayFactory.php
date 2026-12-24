@@ -17,8 +17,21 @@ class SchoolDayFactory extends Factory
      */
     public function definition(): array
     {
+        $dayOfWeek = $this->faker->unique()->numberBetween(1, 7);
+
         return [
-            //
+            'day_of_week' => $dayOfWeek,
+            'name' => SchoolDay::DAY_NAMES[$dayOfWeek],
+            'is_active' => true,
+            'sort_order' => $dayOfWeek,
         ];
+    }
+
+    /** Indicate that the school day is inactive. */
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'is_active' => false,
+        ]);
     }
 }
