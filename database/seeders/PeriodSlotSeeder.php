@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\PeriodSlot;
+use App\Models\TeacherAvailability;
 use Illuminate\Database\Seeder;
 
 class PeriodSlotSeeder extends Seeder
@@ -10,6 +11,7 @@ class PeriodSlotSeeder extends Seeder
     /** Seed deterministic non-overlapping ceremony, lesson and break slots. */
     public function run(): void
     {
+        TeacherAvailability::query()->delete();
         PeriodSlot::query()->delete();
 
         $slots = [

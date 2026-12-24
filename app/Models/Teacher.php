@@ -52,6 +52,12 @@ class Teacher extends Model
         return $this->hasMany(TeacherAssignment::class);
     }
 
+    /** Get the availability configuration records for this teacher. */
+    public function availabilities(): HasMany
+    {
+        return $this->hasMany(TeacherAvailability::class);
+    }
+
     /** Determine whether the teacher may receive a new normal assignment. */
     public function isAssignable(): bool
     {

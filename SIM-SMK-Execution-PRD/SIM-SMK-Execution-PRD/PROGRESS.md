@@ -10,7 +10,7 @@
 - [x] Task 0.4 baseline tests and Git completed (`docs/GIT_BASELINE.md`).
 - [x] Task 0.5 Livewire integration completed (`docs/LIVEWIRE_INTEGRATION.md`).
 - [x] Phase 0 audit completed.
-- [x] Phase 1 implementation started (P1-003/P1-004 completed; P1-005 committed `17f8a70`; P1-006 committed `9106687`; P1-007 committed `e0603c8`; P1-008/P1-009/P1-010/P1-011/P1-012/P1-013/P1-014/P1-015 selesai dan di-commit per task).
+- [x] Phase 1 implementation started (P1-003/P1-004 completed; P1-005 committed `17f8a70`; P1-006 committed `9106687`; P1-007 committed `e0603c8`; P1-008/P1-009/P1-010/P1-011/P1-012/P1-013/P1-014/P1-015/P1-016 selesai dan di-commit per task).
 - [ ] Phase 1 acceptance passed.
 - [ ] Phase 2 implementation started.
 - [ ] Phase 2 acceptance passed.
@@ -19,10 +19,10 @@
 - [ ] Phase 4 readiness passed.
 
 ## Current active phase
-Phase 1 - Academic Foundation (P1-015 selesai; siap lanjut P1-016 setelah commit).
+Phase 1 - Academic Foundation (P1-016 selesai; siap lanjut P1-017 setelah commit).
 
 ## Current active task
-P1-015 - Timetable configuration selesai; berikutnya P1-016 - Teacher availability.
+P1-016 - Teacher availability selesai; berikutnya P1-017 - Schedule version.
 
 ## Decision log
 | Decision | Value |
@@ -61,6 +61,7 @@ P1-015 - Timetable configuration selesai; berikutnya P1-016 - Teacher availabili
 | 2026-12-23 | P1-013 - Homeroom assignment | CRUD penugasan wali kelas per kelas/tahun ajaran, riwayat, penolakan overlap aktif untuk kelas maupun guru, validasi FK/tanggal/aktif, permission, navigasi, proteksi hapus master, factory/seeder 9 penugasan | `php artisan test --filter='HomeroomAssignmentTest'`: 15 passed, 181 assertions; full suite 178 passed, 1300 assertions | `2a3eb82` |
 | 2026-12-23 | P1-014 - Teacher assignment | CRUD penugasan guru per mapel/kelas/periode, validasi FK/jam/semester/aktif, penolakan duplikat aktif, ringkasan beban guru di daftar/form/detail/detail guru, permission, navigasi, proteksi hapus master, factory/seeder 71 penugasan | `php artisan test --filter='TeacherAssignmentTest'`: 15 passed, 205 assertions; full suite 193 passed, 1508 assertions | P1-014 (lihat `git log`) |
 | 2026-12-24 | P1-015 - Timetable configuration | CRUD hari sekolah dan slot jam pelajaran, validasi rentang waktu, penolakan overlap dan duplikat, filter/pencarian, permission dan sidebar Penjadwalan, factory/seeder 5 hari dan 13 slot | `php artisan test --filter='TimetableConfigurationTest'`: 15 passed, 325 assertions; full suite 216 passed, 1918 assertions | P1-015 (lihat `git log`) |
+| 2026-12-24 | P1-016 - Teacher availability | CRUD ketersediaan guru per hari/slot, validasi FK dan duplikat, `ScheduleValidator` yang menghormati slot tidak tersedia, proteksi hapus slot, permission dan menu Penjadwalan, factory/seeder 2 data tidak tersedia | `php artisan test --filter='TeacherAvailabilityTest'`: 11 passed, 177 assertions; full suite 227 passed, 2098 assertions (termasuk perubahan working tree lain) | P1-016 (lihat `git log`) |
 
 ## Known issues
 - Livewire sudah terpasang (`livewire/livewire` v4.4.10) dan terhubung ke layout AdminLTE.

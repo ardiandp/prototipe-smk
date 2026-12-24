@@ -156,6 +156,28 @@ Pengujian:
 - `php artisan route:list --path=school-days` dan `--path=period-slots` menampilkan 6 route masing-masing.
 - `vendor/bin/pint --dirty --format agent` lolos.
 
+## P1-016 - Teacher availability (DONE)
+
+Deliverable: konfigurasi ketersediaan guru per hari dan slot jam pelajaran.
+Acceptance: validator jadwal menghormati slot guru yang tidak tersedia.
+
+Perubahan:
+- Migration `teacher_availabilities` dengan FK `teacher_id` dan `period_slot_id` (`restrictOnDelete()`), `day_of_week`, `is_available`, `reason` nullable, timestamps, unique `teacher_id + day_of_week + period_slot_id`, serta indeks pencarian slot.
+- Model `TeacherAvailability` dengan relasi `teacher`/`periodSlot`, scope `available()`/`unavailable()`, helper `dayName()`, serta relasi balik `Teacher::availabilities()` dan `PeriodSlot::teacherAvailabilities()`.
+- `TeacherAvailabilityController` dengan daftar (pencarian guru/nomor pegawai/alasan, filter guru, hari, slot, status), CRUD, validasi guru aktif, hari 1-7, slot valid, alasan maksimal 255 karakter, default tersedia, dan penolakan duplikat kombinasi guru/hari/slot.
+- `ScheduleValidator` sebagai validator jadwal reusable: mengecek ketersediaan guru berdasarkan hari dan slot, mengembalikan pesan error berisi alasan, serta menyediakan `assertTeacherAvailable()` untuk menolak penugasan pada slot tidak tersedia.
+- Slot jam pelajaran yang masih direferensikan konfigurasi ketersediaan guru tidak dapat dihapus dan diarahkan untuk dinonaktifkan.
+- Route `teacher-availabilities.*`; permission `view/create/update/delete.teacher-availabilities` terdaftar di `RolePermissionSeeder` dan `AppServiceProvider` (admin penuh, principal/curriculum hanya view, teacher/homeroom_teacher ditolak).
+- View Blade AdminLTE `teacher_availabilities.*` (daftar, form tambah/ubah) dan menu **Ketersediaan Guru** di grup sidebar **Penjadwalan**.
+- Factory `TeacherAvailabilityFactory` (state `available()`/`unavailable()`) dan `TeacherAvailabilitySeeder` deterministik berisi 2 guru dengan slot tidak tersedia; terdaftar di `DatabaseSeeder` setelah `TeacherSeeder` dan dibersihkan saat seeding ulang guru/slot.
+
+Pengujian:
+- `php artisan test --filter='TeacherAvailabilityTest'` -> 11 tests / 177 assertions, lolos.
+- `php artisan test --filter='TeacherAvailabilityTest|RbacNavigationTest'` -> 16 tests / 258 assertions, lolos.
+- Full suite: `php artisan test` -> 227 tests / 2098 assertions, lolos (mencakup perubahan working tree lain yang belum di-commit).
+- `php artisan migrate:fresh --seed` SQLite berhasil; 2 data ketersediaan guru tidak tersedia ter-seed.
+- `vendor/bin/pint --dirty --format agent` lolos.
+
 ## Langkah Selanjutnya
-- Lanjut P1-016 - Teacher availability sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Lanjut P1-017 - Schedule version sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

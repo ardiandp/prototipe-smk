@@ -112,6 +112,10 @@ class AppServiceProvider extends ServiceProvider
             'create.period-slots',
             'update.period-slots',
             'delete.period-slots',
+            'view.teacher-availabilities',
+            'create.teacher-availabilities',
+            'update.teacher-availabilities',
+            'delete.teacher-availabilities',
         ];
 
         foreach ($abilities as $ability) {

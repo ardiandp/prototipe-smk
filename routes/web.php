@@ -21,6 +21,7 @@ use App\Http\Controllers\SemesterController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherAssignmentController;
+use App\Http\Controllers\TeacherAvailabilityController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -92,6 +93,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('teacher-assignments', TeacherAssignmentController::class);
     Route::resource('school-days', SchoolDayController::class)->except(['show']);
     Route::resource('period-slots', PeriodSlotController::class)->except(['show']);
+    Route::resource('teacher-availabilities', TeacherAvailabilityController::class)->except(['show']);
 });
 
 Route::middleware('auth')->group(function () {

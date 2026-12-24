@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\ClassHomeroomAssignment;
 use App\Models\Teacher;
 use App\Models\TeacherAssignment;
+use App\Models\TeacherAvailability;
 use Illuminate\Database\Seeder;
 
 class TeacherSeeder extends Seeder
@@ -14,6 +15,7 @@ class TeacherSeeder extends Seeder
      */
     public function run(): void
     {
+        TeacherAvailability::query()->delete();
         TeacherAssignment::query()->delete();
         ClassHomeroomAssignment::query()->delete();
 
