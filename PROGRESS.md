@@ -135,6 +135,25 @@ Pengujian:
 - `php artisan migrate:fresh --seed` SQLite berhasil; 71 penugasan guru aktif ter-seed.
 - `vendor/bin/pint --dirty --format agent` dan Pint file baru lolos.
 
+## Konten Halaman Depan Dinamis (DONE)
+
+Deliverable: seluruh informasi halaman depan dikelola dari admin dan tersimpan di SQLite.
+
+Perubahan:
+- Migration & model: `home_settings` (singleton), `home_quick_access_cards`, `home_programs`, `home_news`, `home_links` beserta factory masing-masing.
+- `HomeController@index` menampilkan halaman depan dari database: judul browser, brand, hero (judul, deskripsi, tombol, gambar), judul tiap bagian, kartu akses cepat, program keahlian, berita, tautan footer, media sosial, dan copyright. Kontak footer diambil dari `SchoolProfile`.
+- Pengelolaan admin: `HomePageController` (pengaturan hero/identitas/judul/copyright), `HomeQuickAccessCardController`, `HomeProgramController`, `HomeNewsController`, `HomeLinkController` (tipe footer/social).
+- View AdminLTE `home_pages.*`, `home_quick_access_cards.*`, `home_programs.*`, `home_news.*`, `home_links.*`; menu **Halaman Depan**, **Akses Cepat**, **Program Keahlian**, **Berita Depan**, **Tautan & Sosial** di grup **Pengaturan**.
+- Permission `view/create/update/delete.home-page` ditambahkan di `RolePermissionSeeder` dan `AppServiceProvider` (admin penuh).
+- `HomePageSeeder` terdaftar di `DatabaseSeeder`; model memakai scope `active()`/`ordered()` sehingga konten nonaktif tidak tampil di halaman depan.
+- Halaman depan kini dinamis (bukan HTML statis) dan tetap mempertahankan desain/theme yang ada.
+
+Pengujian:
+- `php artisan test --compact tests/Feature/HomePageContentTest.php` -> 8 tests / 76 assertions, lolos.
+- Full suite: `php artisan test` -> 202 tests / 1585 assertions, lolos.
+- `php artisan migrate`, seed `RolePermissionSeeder` + `HomePageSeeder` pada SQLite berhasil.
+- `vendor/bin/pint --dirty --format agent` lolos.
+
 ## P1-015 - Timetable configuration (DONE)
 
 Deliverable: konfigurasi hari sekolah dan slot jam pelajaran.

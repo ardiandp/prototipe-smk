@@ -255,9 +255,9 @@
                 </li>
             @endcan
 
-            @canany(['view.school-profile', 'view.roles', 'view.permissions'])
-                <li class="nav-item {{ request()->routeIs('school-profile.*', 'roles.*', 'permissions.*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->routeIs('school-profile.*', 'roles.*', 'permissions.*') ? 'active' : '' }}">
+            @canany(['view.school-profile', 'view.home-page', 'view.roles', 'view.permissions'])
+                <li class="nav-item {{ request()->routeIs('school-profile.*', 'home-page.*', 'home-quick-access-cards.*', 'home-programs.*', 'home-news.*', 'home-links.*', 'roles.*', 'permissions.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('school-profile.*', 'home-page.*', 'home-quick-access-cards.*', 'home-programs.*', 'home-news.*', 'home-links.*', 'roles.*', 'permissions.*') ? 'active' : '' }}">
                         <p>Pengaturan <span class="nav-arrow">&#8250;</span></p>
                     </a>
                     <ul class="nav nav-treeview">
@@ -269,6 +269,33 @@
                                     </a>
                                 </li>
                             @endif
+                        @endcan
+                        @can('view.home-page')
+                            <li class="nav-item">
+                                <a href="{{ route('home-page.edit') }}" class="nav-link {{ request()->routeIs('home-page.*') ? 'active' : '' }}">
+                                    <p>Halaman Depan</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('home-quick-access-cards.index') }}" class="nav-link {{ request()->routeIs('home-quick-access-cards.*') ? 'active' : '' }}">
+                                    <p>Akses Cepat</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('home-programs.index') }}" class="nav-link {{ request()->routeIs('home-programs.*') ? 'active' : '' }}">
+                                    <p>Program Keahlian</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('home-news.index') }}" class="nav-link {{ request()->routeIs('home-news.*') ? 'active' : '' }}">
+                                    <p>Berita Depan</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('home-links.index') }}" class="nav-link {{ request()->routeIs('home-links.*') ? 'active' : '' }}">
+                                    <p>Tautan &amp; Sosial</p>
+                                </a>
+                            </li>
                         @endcan
                         @can('view.roles')
                             <li class="nav-item">

@@ -10,6 +10,12 @@ use App\Http\Controllers\CurriculumSubjectController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EducationLevelController;
 use App\Http\Controllers\GuardianController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\HomeLinkController;
+use App\Http\Controllers\HomeNewsController;
+use App\Http\Controllers\HomePageController;
+use App\Http\Controllers\HomeProgramController;
+use App\Http\Controllers\HomeQuickAccessCardController;
 use App\Http\Controllers\HomeroomAssignmentController;
 use App\Http\Controllers\PeriodSlotController;
 use App\Http\Controllers\PermissionController;
@@ -32,9 +38,7 @@ use App\Http\Controllers\TeacherScheduleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/test-layout', function () {
     return view('pages.layout-test');
@@ -52,6 +56,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/school-profile', [SchoolProfileController::class, 'show'])->name('school-profile.show');
     Route::get('/school-profile/edit', [SchoolProfileController::class, 'edit'])->name('school-profile.edit');
     Route::put('/school-profile', [SchoolProfileController::class, 'update'])->name('school-profile.update');
+
+    Route::get('/home-page', [HomePageController::class, 'edit'])->name('home-page.edit');
+    Route::put('/home-page', [HomePageController::class, 'update'])->name('home-page.update');
+    Route::resource('home-quick-access-cards', HomeQuickAccessCardController::class)->except(['show']);
+    Route::resource('home-programs', HomeProgramController::class)->except(['show']);
+    Route::resource('home-news', HomeNewsController::class)->except(['show']);
+    Route::resource('home-links', HomeLinkController::class)->except(['show']);
 
     Route::resource('academic-years', AcademicYearController::class)->except(['show']);
     Route::resource('semesters', SemesterController::class)->except(['show']);

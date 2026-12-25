@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal SMK ISLAM</title>
+    <title>{{ $home->browser_title }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -269,6 +269,14 @@
             z-index: 10;
         }
 
+        .quick-access h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0d4a3a;
+            margin-bottom: 30px;
+        }
+
         .quick-access-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -459,15 +467,15 @@
             color: #fff;
         }
 
-        .news-badge.prestasi {
+        .news-badge.gold {
             background: #c9a84c;
         }
 
-        .news-badge.kegiatan {
+        .news-badge.green {
             background: #0d4a3a;
         }
 
-        .news-badge.workshop {
+        .news-badge.blue {
             background: #1565c0;
         }
 
@@ -734,7 +742,7 @@
                 <circle cx="35" cy="12" r="5" fill="#c9a84c"/>
                 <path d="M33 10 Q35 8 37 10 Q35 12 33 10Z" fill="#0d4a3a"/>
             </svg>
-            <span class="logo-text">SMK ISLAM</span>
+            <span class="logo-text">{{ $home->brand_name }}</span>
         </div>
         <ul class="nav-links">
             <li><a href="#beranda">Beranda</a></li>
@@ -752,128 +760,97 @@
         <div class="hero-ornament-right"></div>
 
         <div class="hero-content">
-            <h1>Membangun Generasi Unggul, Beriman, dan Terampil.</h1>
-            <p>Selamat datang di Portal Digital SMK ISLAM.<br>Pusat pembelajaran, informasi, dan pengembangan karir siswa.</p>
+            <h1>{{ $home->hero_title }}</h1>
+            <p>{!! nl2br(e($home->hero_description)) !!}</p>
             <div class="hero-buttons">
-                <a href="#" class="btn-primary">Daftar Sekarang</a>
-                <a href="#" class="btn-secondary">
-                    <i class="fas fa-play-circle"></i> Litan Video Profil
-                </a>
+                @if ($home->hero_primary_label)
+                    <a href="{{ $home->hero_primary_url ?: '#' }}" class="btn-primary">{{ $home->hero_primary_label }}</a>
+                @endif
+                @if ($home->hero_secondary_label)
+                    <a href="{{ $home->hero_secondary_url ?: '#' }}" class="btn-secondary">
+                        <i class="fas fa-play-circle"></i> {{ $home->hero_secondary_label }}
+                    </a>
+                @endif
             </div>
         </div>
 
         <div class="hero-image-placeholder">
-            <div class="students-illustration">
-                <i class="fas fa-users"></i>
-                <p>[Foto Siswa-siswi SMK ISLAM]</p>
-            </div>
+            @if ($home->hero_image_url)
+                <img src="{{ $home->hero_image_url }}" alt="{{ $home->hero_image_caption ?: $home->brand_name }}" style="width:100%; height:100%; object-fit:cover;">
+            @else
+                <div class="students-illustration">
+                    <i class="fas fa-users"></i>
+                    <p>{{ $home->hero_image_caption }}</p>
+                </div>
+            @endif
         </div>
     </section>
 
     <!-- ===== QUICK ACCESS ===== -->
     <section class="quick-access">
+        @if ($home->quick_access_heading)
+            <h2>{{ $home->quick_access_heading }}</h2>
+        @endif
         <div class="quick-access-grid">
-            <div class="quick-card">
-                <div class="quick-card-icon blue">
-                    <i class="fas fa-laptop"></i>
+            @forelse ($quickAccessCards as $card)
+                <div class="quick-card">
+                    <div class="quick-card-icon {{ $card->color }}">
+                        <i class="{{ $card->icon ?: 'fas fa-circle' }}"></i>
+                    </div>
+                    <div class="quick-card-text">
+                        <h3>{{ $card->title }}</h3>
+                        <p>{{ $card->description }}</p>
+                    </div>
                 </div>
-                <div class="quick-card-text">
-                    <h3>E-Learning</h3>
-                    <p>Akses materi dar tagas online</p>
-                </div>
-            </div>
-            <div class="quick-card">
-                <div class="quick-card-icon green">
-                    <i class="fas fa-book-open"></i>
-                </div>
-                <div class="quick-card-text">
-                    <h3>Perpustakaan Digital</h3>
-                    <p>Jelajah ribuan buku dan jurnal</p>
-                </div>
-            </div>
-            <div class="quick-card">
-                <div class="quick-card-icon teal">
-                    <i class="fas fa-user-chart"></i>
-                </div>
-                <div class="quick-card-text">
-                    <h3>Hasberaed Siswa</h3>
-                    <p>Cers nilai, absensi, dan jadwal</p>
-                </div>
-            </div>
+            @empty
+                <p style="grid-column: 1 / -1; text-align: center; color: #999;">Belum ada akses cepat.</p>
+            @endforelse
         </div>
     </section>
 
     <!-- ===== PROGRAM KEAHLIAN ===== -->
     <section class="programs" id="jurusan">
-        <h2>Program Keahlian Unggulan</h2>
+        <h2>{{ $home->programs_heading }}</h2>
         <div class="programs-grid">
-            <div class="program-card">
-                <div class="program-icon">
-                    <i class="fas fa-server"></i>
+            @forelse ($programs as $program)
+                <div class="program-card">
+                    <div class="program-icon">
+                        <i class="{{ $program->icon ?: 'fas fa-graduation-cap' }}"></i>
+                    </div>
+                    <div class="program-text">
+                        <h3>{{ $program->title }}</h3>
+                        <p>{{ $program->description }}</p>
+                    </div>
                 </div>
-                <div class="program-text">
-                    <h3>Teknik Komputer dan Jaringan</h3>
-                    <p>Fokus pada infrastruktur IT dan pemrograman</p>
-                </div>
-            </div>
-            <div class="program-card">
-                <div class="program-icon">
-                    <i class="fas fa-calculator"></i>
-                </div>
-                <div class="program-text">
-                    <h3>Akuntansi dan Keuangan Lembaga</h3>
-                    <p>Mempelajari pembukuan dan manajemen finansial</p>
-                </div>
-            </div>
-            <div class="program-card">
-                <div class="program-icon">
-                    <i class="fas fa-briefcase"></i>
-                </div>
-                <div class="program-text">
-                    <h3>Manajemen Perkantoran</h3>
-                    <p>Menciptak tenaga administrasi profesional</p>
-                </div>
-            </div>
+            @empty
+                <p style="grid-column: 1 / -1; color: #999;">Belum ada program keahlian.</p>
+            @endforelse
         </div>
     </section>
 
     <!-- ===== BERITA ===== -->
     <section class="news" id="berita">
-        <h2>Berita dan Pengumuman Terbaru</h2>
+        <h2>{{ $home->news_heading }}</h2>
         <div class="news-grid">
-            <div class="news-card">
-                <div class="news-card-image">
-                    <span class="news-badge prestasi">Prestasi</span>
-                    <i class="fas fa-trophy"></i>
+            @forelse ($news as $item)
+                <div class="news-card">
+                    <div class="news-card-image">
+                        @if ($item->badge_label)
+                            <span class="news-badge {{ $item->badge_color }}">{{ $item->badge_label }}</span>
+                        @endif
+                        <i class="{{ $item->icon ?: 'fas fa-newspaper' }}"></i>
+                    </div>
+                    <div class="news-card-body">
+                        <h3>{{ $item->title }}</h3>
+                        @if ($item->published_date)
+                            <p class="date">{{ $item->published_date->format('d M Y') }}</p>
+                        @endif
+                        <a href="{{ $item->url ?: '#' }}" class="read-more">Baca Selengkapnya <i class="fas fa-arrow-right"></i></a>
+                    </div>
                 </div>
-                <div class="news-card-body">
-                    <h3>Lomba Kompetensi Siswa Tingkat Nasional</h3>
-                    <p class="date">12 Mei 2024</p>
-                    <a href="#" class="read-more">Baca Selengkapnya <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-            <div class="news-card">
-                <div class="news-card-image">
-                    <span class="news-badge kegiatan">Kegiatan</span>
-                    <i class="fas fa-graduation-cap"></i>
-                </div>
-                <div class="news-card-body">
-                    <h3>Wisuda dan Pelepasan Angkatan ke-15</h3>
-                    <p class="date">05 Mei 2024</p>
-                    <a href="#" class="read-more">Baca Selengkapnya <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-            <div class="news-card">
-                <div class="news-card-image">
-                    <span class="news-badge workshop">Workshop</span>
-                    <i class="fas fa-lightbulb"></i>
-                </div>
-                <div class="news-card-body">
-                    <h3>Workshop Kewirausahaan Islami</h3>
-                    <p class="date">28 April 2024</p>
-                    <a href="#" class="read-more">Baca Selengkapnya <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
+            @empty
+                <p style="grid-column: 1 / -1; color: #999;">Belum ada berita.</p>
+            @endforelse
         </div>
     </section>
 
@@ -883,38 +860,46 @@
         <div class="footer-content">
             <div class="footer-col">
                 <h4>Kontak Kami</h4>
-                <div class="contact-item">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <span>Jl. Pendidikan No. 45, Jakarta</span>
-                </div>
-                <div class="contact-item">
-                    <i class="fas fa-phone"></i>
-                    <span>+62 21 555 0199</span>
-                </div>
-                <div class="contact-item">
-                    <i class="fas fa-envelope"></i>
-                    <span>info@smkislam.sch.id</span>
-                </div>
+                @if ($school?->address)
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ $school->address }}</span>
+                    </div>
+                @endif
+                @if ($school?->phone)
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span>{{ $school->phone }}</span>
+                    </div>
+                @endif
+                @if ($school?->email)
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>{{ $school->email }}</span>
+                    </div>
+                @endif
             </div>
             <div class="footer-col">
                 <h4>Tautan Cepat</h4>
-                <a href="#">PPDB Online</a>
-                <a href="#">E-Learning</a>
-                <a href="#">Alumni</a>
-                <a href="#">Karir</a>
+                @forelse ($footerLinks as $link)
+                    <a href="{{ $link->url ?: '#' }}">{{ $link->label }}</a>
+                @empty
+                    <p>Belum ada tautan.</p>
+                @endforelse
             </div>
             <div class="footer-col">
                 <h4>Ikuti Kami</h4>
                 <div class="social-icons">
-                    <a href="#"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#"><i class="fab fa-instagram"></i></a>
-                    <a href="#"><i class="fab fa-youtube"></i></a>
-                    <a href="#"><i class="fab fa-tiktok"></i></a>
+                    @forelse ($socialLinks as $link)
+                        <a href="{{ $link->url ?: '#' }}" aria-label="{{ $link->label }}"><i class="{{ $link->icon ?: 'fas fa-link' }}"></i></a>
+                    @empty
+                        <p>Belum ada media sosial.</p>
+                    @endforelse
                 </div>
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2024 SMK ISLAM. Hak Cipta Dilindungi.</p>
+            <p>&copy; {{ date('Y') }} {{ $home->copyright_text }}</p>
         </div>
     </footer>
 
