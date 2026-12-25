@@ -85,12 +85,6 @@ class PeriodSlotController extends Controller
             ]);
         }
 
-        if ($periodSlot->scheduleOccurrences()->exists()) {
-            return back()->withErrors([
-                'period_slot' => 'Slot jam pelajaran masih direferensikan oleh jadwal dan tidak dapat dihapus. Nonaktifkan slot ini sebagai gantinya.',
-            ]);
-        }
-
         if ($periodSlot->teacherAvailabilities()->exists()) {
             return back()->withErrors([
                 'period_slot' => 'Slot jam pelajaran masih digunakan oleh konfigurasi ketersediaan guru dan tidak dapat dihapus. Nonaktifkan slot ini sebagai gantinya.',

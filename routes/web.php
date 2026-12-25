@@ -17,6 +17,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ScheduleConfigController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\ScheduleOccurrenceController;
 use App\Http\Controllers\ScheduleVersionController;
 use App\Http\Controllers\SchoolDayController;
 use App\Http\Controllers\SchoolProfileController;
@@ -106,6 +107,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/schedule-versions/{scheduleVersion}/archive', [ScheduleVersionController::class, 'archive'])->name('schedule-versions.archive');
     Route::get('/schedules/conflicts', [ScheduleController::class, 'conflicts'])->name('schedules.conflicts');
     Route::resource('schedules', ScheduleController::class)->except(['show']);
+    Route::get('/schedule-occurrences', [ScheduleOccurrenceController::class, 'index'])->name('schedule-occurrences.index');
+    Route::get('/schedule-occurrences/create', [ScheduleOccurrenceController::class, 'create'])->name('schedule-occurrences.create');
+    Route::post('/schedule-occurrences/generate', [ScheduleOccurrenceController::class, 'generate'])->name('schedule-occurrences.generate');
+    Route::post('/schedule-occurrences/{scheduleOccurrence}/cancel', [ScheduleOccurrenceController::class, 'cancel'])->name('schedule-occurrences.cancel');
 });
 
 Route::middleware('auth')->group(function () {

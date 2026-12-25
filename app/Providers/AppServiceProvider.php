@@ -131,6 +131,9 @@ class AppServiceProvider extends ServiceProvider
             'create.schedules',
             'update.schedules',
             'delete.schedules',
+            'view.schedule-occurrences',
+            'generate.schedule-occurrences',
+            'cancel.schedule-occurrences',
         ];
 
         foreach ($abilities as $ability) {

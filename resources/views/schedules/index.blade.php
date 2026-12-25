@@ -26,6 +26,14 @@
             @can('view.schedules')
                 <a href="{{ route('schedules.conflicts', $selectedVersionId ? ['schedule_version_id' => $selectedVersionId] : []) }}" class="btn btn-outline-info btn-sm">Validasi Konflik</a>
             @endcan
+            @if ($selectedVersion && $selectedVersion->status === 'published')
+                @can('view.schedule-occurrences')
+                    <a href="{{ route('schedule-occurrences.index', ['schedule_version_id' => $selectedVersion->id]) }}" class="btn btn-outline-success btn-sm">Sesi Aktual</a>
+                @endcan
+                @can('generate.schedule-occurrences')
+                    <a href="{{ route('schedule-occurrences.create', ['schedule_version_id' => $selectedVersion->id]) }}" class="btn btn-outline-primary btn-sm">Generate Sesi</a>
+                @endcan
+            @endif
             @if (! $selectedVersion || $selectedVersion->status === 'draft')
                 @can('create.schedules')
                     <a href="{{ route('schedules.create', $selectedVersionId ? ['schedule_version_id' => $selectedVersionId] : []) }}" class="btn btn-primary btn-sm">Tambah Jadwal</a>

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'schedule_version_id',
@@ -108,6 +109,12 @@ class Schedule extends Model
     public function endPeriodSlot(): BelongsTo
     {
         return $this->belongsTo(PeriodSlot::class, 'end_period_slot_id');
+    }
+
+    /** Get the actual calendar occurrences generated from this schedule entry. */
+    public function scheduleOccurrences(): HasMany
+    {
+        return $this->hasMany(ScheduleOccurrence::class);
     }
 
     /** Limit the query to draft schedule entries. */

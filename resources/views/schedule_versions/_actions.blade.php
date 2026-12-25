@@ -2,6 +2,14 @@
     @if ($version->scheduleConfig)
         <a href="{{ route('schedules.index', ['schedule_version_id' => $version->id]) }}" class="btn btn-sm btn-outline-secondary">Jadwal</a>
         <a href="{{ route('schedules.conflicts', ['schedule_version_id' => $version->id]) }}" class="btn btn-sm btn-outline-info">Konflik</a>
+        @if ($version->status === 'published')
+            @can('view.schedule-occurrences')
+                <a href="{{ route('schedule-occurrences.index', ['schedule_version_id' => $version->id]) }}" class="btn btn-sm btn-outline-success">Sesi Aktual</a>
+            @endcan
+            @can('generate.schedule-occurrences')
+                <a href="{{ route('schedule-occurrences.create', ['schedule_version_id' => $version->id]) }}" class="btn btn-sm btn-outline-primary">Generate Sesi</a>
+            @endcan
+        @endif
     @endif
 
     @if ($version->status === 'draft')

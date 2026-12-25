@@ -6,11 +6,11 @@ use App\Models\Classroom;
 use App\Models\Competency;
 use App\Models\Department;
 use App\Models\EducationLevel;
+use App\Models\ScheduleOccurrence;
 use App\Models\SchoolClass;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class AcademicOrganizationTest extends TestCase
@@ -433,29 +433,9 @@ class AcademicOrganizationTest extends TestCase
         ]);
         $classroom = Classroom::factory()->create();
 
-        $periodSlotId = DB::table('period_slots')->insertGetId([
-            'period_number' => 1,
-            'name' => 'Jam ke-1',
-            'start_time' => '07:00:00',
-            'end_time' => '07:45:00',
-            'slot_type' => 'lesson',
-            'is_active' => true,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        DB::table('schedule_occurrences')->insert([
+        ScheduleOccurrence::factory()->create([
             'class_id' => $class->id,
-            'teacher_id' => null,
             'classroom_id' => $classroom->id,
-            'period_slot_id' => $periodSlotId,
-            'day_of_week' => 'Senin',
-            'hour_start' => 1,
-            'hour_end' => 1,
-            'student_capacity' => 30,
-            'status' => 'draft',
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
         $this->actingAs($admin)

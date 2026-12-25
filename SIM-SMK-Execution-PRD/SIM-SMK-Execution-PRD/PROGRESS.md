@@ -10,7 +10,7 @@
 - [x] Task 0.4 baseline tests and Git completed (`docs/GIT_BASELINE.md`).
 - [x] Task 0.5 Livewire integration completed (`docs/LIVEWIRE_INTEGRATION.md`).
 - [x] Phase 0 audit completed.
-- [x] Phase 1 implementation started (P1-003/P1-004 completed; P1-005 committed `17f8a70`; P1-006 committed `9106687`; P1-007 committed `e0603c8`; P1-015 melalui P1-017 selesai dan di-commit per task; P1-018 selesai; P1-019 selesai).
+- [x] Phase 1 implementation started (P1-003/P1-004 completed; P1-005 committed `17f8a70`; P1-006 committed `9106687`; P1-007 committed `e0603c8`; P1-015 melalui P1-017 selesai dan di-commit per task; P1-018 selesai; P1-019 selesai; P1-020 selesai).
 - [ ] Phase 1 acceptance passed.
 - [ ] Phase 2 implementation started.
 - [ ] Phase 2 acceptance passed.
@@ -19,10 +19,10 @@
 - [ ] Phase 4 readiness passed.
 
 ## Current active phase
-Phase 1 - Academic Foundation (P1-019 selesai; siap lanjut P1-020).
+Phase 1 - Academic Foundation (P1-020 selesai; siap lanjut P1-021).
 
 ## Current active task
-P1-019 - Schedule publication selesai; berikutnya P1-020 - Schedule occurrence generator.
+P1-020 - Schedule occurrence generator selesai; berikutnya P1-021 - Teacher schedule.
 
 ## Decision log
 | Decision | Value |
@@ -65,6 +65,7 @@ P1-019 - Schedule publication selesai; berikutnya P1-020 - Schedule occurrence g
 | 2026-12-24 | P1-017 - Schedule version | CRUD konfigurasi jadwal per tahun ajaran/semester dengan draft versi otomatis, CRUD versi draft dengan nomor unik per konfigurasi (validasi + unique constraint), status draft/review/published/archived, proteksi hapus konfigurasi berversi, permission dan menu Versi dan Publikasi di sidebar Penjadwalan, factory/seeder 1 konfigurasi + 1 versi draft | `php artisan test --filter='ScheduleVersionTest'`: 9 passed, 223 assertions; `ScheduleVersionTest\|RbacNavigationTest`: 14 passed, 307 assertions; full suite 236 passed, 2324 assertions (termasuk perubahan working tree lain) | P1-017 (lihat `git log`) |
 | 2026-12-24 | P1-018 - Manual schedule editor | Grid jadwal mingguan per hari/slot dengan filter dan pencarian, CRUD entri jadwal dari penugasan guru, validasi slot/rentang/kapasitas/ketersediaan/bentrok guru-kelas-ruang, halaman validasi konflik, proteksi hapus master tereferensi, permission dan menu Jadwal Mingguan/Validasi Konflik, factory/seeder 12 entri draft | `php artisan test --filter='ManualScheduleTest'`: 16 passed, 256 assertions; full suite 252 passed, 2586 assertions | `0efa4d5` |
 | 2026-12-24 | P1-019 - Schedule publication | Alur review/publish/archive versi jadwal dalam transaksi, validasi publikasi (entri, slot, kapasitas, ketersediaan, penugasan, bentrok), konfirmasi publikasi dengan versi dan kelas terdampak, auto-archive versi published sebelumnya, kunci edit/hapus versi & entri published/archived, `audit_logs` + `AuditLogger`, permission review/publish/archive, seeder 1 versi valid published + 1 draft bentrok | `php artisan test --compact --filter='SchedulePublicationTest'`: 11 passed, 240 assertions; related suite 41 passed, 815 assertions; full suite 263 passed, 2832 assertions | P1-019 (lihat `git log`) |
+| 2026-12-25 | P1-020 - Schedule occurrence generator | Restrukturisasi `schedule_occurrences` sesuai DB spec (unique `schedule_id+session_date`, status scheduled/cancelled/completed, alasan batal), generator sesi aktual transaksional dari versi Published yang idempotent dan tidak menimpa sesi lampau, pembatalan dengan alasan + audit log, halaman/filter sesi aktual, permission view/generate/cancel, seeder minimal 2 minggu sesi dari versi Published | `php artisan test --compact tests/Feature/ScheduleOccurrenceTest.php`: 12 passed, 215 assertions; full suite 275 passed, 3047 assertions | P1-020 (lihat `git log`) |
 
 ## Known issues
 - Livewire sudah terpasang (`livewire/livewire` v4.4.10) dan terhubung ke layout AdminLTE.

@@ -6,6 +6,7 @@ use App\Models\Classroom;
 use App\Models\PeriodSlot;
 use App\Models\Schedule;
 use App\Models\ScheduleConfig;
+use App\Models\ScheduleOccurrence;
 use App\Models\ScheduleVersion;
 use App\Models\SchoolDay;
 use App\Models\TeacherAssignment;
@@ -21,6 +22,7 @@ class ScheduleSeeder extends Seeder
      */
     public function run(): void
     {
+        ScheduleOccurrence::query()->delete();
         Schedule::query()->delete();
 
         $config = ScheduleConfig::query()
@@ -156,6 +158,8 @@ class ScheduleSeeder extends Seeder
                 }
             }
         }
+
+        $this->call(ScheduleOccurrenceSeeder::class);
 
         if (! $draftVersion) {
             return;

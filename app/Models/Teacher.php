@@ -64,6 +64,12 @@ class Teacher extends Model
         return $this->hasMany(Schedule::class);
     }
 
+    /** Get the actual calendar sessions delivered by this teacher. */
+    public function scheduleOccurrences(): HasMany
+    {
+        return $this->hasMany(ScheduleOccurrence::class);
+    }
+
     /** Determine whether the teacher may receive a new normal assignment. */
     public function isAssignable(): bool
     {

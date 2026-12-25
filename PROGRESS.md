@@ -248,6 +248,29 @@ Pengujian:
 - `php artisan route:list --path=schedule-versions --except-vendor` -> 11 route.
 - `vendor/bin/pint --dirty --format agent` lolos.
 
+## P1-020 - Schedule occurrence generator (DONE)
+
+Deliverable: membuat sesi aktual untuk rentang tanggal terpilih dari versi jadwal yang dipublikasikan.
+Acceptance: idempotent; tidak ada occurrence duplikat; sesi lampau tetap dipertahankan.
+
+Perubahan:
+- Migration `restructure_schedule_occurrences_table` menyusun ulang `schedule_occurrences` sesuai DB spec: `schedule_id`, `session_date`, `start_at`, `end_at`, `teacher_id`, `class_id`, `subject_id`, `classroom_id`, `status` (`scheduled`/`cancelled`/`completed`), `cancellation_reason`, timestamps, unique constraint `(schedule_id, session_date)`, serta indeks tanggal, guru-tanggal, kelas-tanggal, dan status-tanggal dengan FK `restrictOnDelete()`.
+- Model `ScheduleOccurrence` diperbarui dengan relasi `schedule`, `teacher`, `schoolClass`, `subject`, `classroom`, scope `scheduled()`/`cancelled()`, label status, helper hari dan rentang waktu; relasi balik ditambahkan pada `Schedule`, `Teacher`, dan `SchoolClass`/`Classroom`, sedangkan relasi slot lama pada `PeriodSlot` dihapus.
+- `ScheduleOccurrenceService`: generate sesi dalam transaksi DB dari versi berstatus Published, memetakan `day_of_week` ke tanggal kalender, menyalin snapshot guru/kelas/mapel/ruang dan menghitung `start_at`/`end_at` dari slot jam; idempotent dengan melewati sesi yang sudah ada tanpa menimpa (termasuk sesi lampau/batal/selesai), mencegah bentrok kelas pada tanggal dan jam yang sama, serta menulis audit log `schedule_occurrences.generated`.
+- Pembatalan sesi melalui `ScheduleOccurrenceService::cancel`: hanya untuk status `scheduled`, alasan wajib diisi, menyimpan `cancellation_reason`, dan mencatat audit log `schedule_occurrence.cancelled`.
+- `ScheduleOccurrenceController` dan route `schedule-occurrences.*` (`index`, `create`, `generate`, `cancel`) dengan filter versi/tanggal/kelas/guru/status/pencarian, form generator versi Published, validasi rentang tanggal, serta flash ringkasan hasil generate.
+- Permission `view.schedule-occurrences`, `generate.schedule-occurrences`, dan `cancel.schedule-occurrences` terdaftar di `RolePermissionSeeder` dan `AppServiceProvider` (admin penuh; principal/curriculum hanya view; teacher/homeroom_teacher ditolak); menu **Sesi Aktual** ditambahkan pada sidebar Penjadwalan, aksi generate/sesi aktual pada halaman versi/jadwal, dan proteksi hapus ruang/kelas memakai relasi occurrence baru.
+- `ScheduleOccurrenceFactory` (state `cancelled()`/`completed()`) dan `ScheduleOccurrenceSeeder` menghasilkan minimal 2 minggu sesi aktual dari versi published; dipanggil dari `ScheduleSeeder` dan tetap menjaga skenario draft bentrok unpublished. `AcademicOrganizationTest` disesuaikan memakai factory occurrence baru.
+
+Pengujian:
+- `php artisan test --compact tests/Feature/ScheduleOccurrenceTest.php` -> 12 tests / 215 assertions, lolos.
+- `php artisan test --compact tests/Feature/ScheduleOccurrenceTest.php tests/Feature/AcademicOrganizationTest.php` -> 24 tests / 379 assertions, lolos.
+- `php artisan test --compact tests/Feature/ManualScheduleTest.php tests/Feature/SchedulePublicationTest.php tests/Feature/ScheduleVersionTest.php tests/Feature/AcademicOrganizationTest.php tests/Feature/RbacNavigationTest.php tests/Feature/RbacGateTest.php tests/Feature/RbacManagementTest.php` -> 68 tests / 1013 assertions, lolos.
+- Full suite: `php artisan test --compact` -> 275 tests / 3047 assertions, lolos (mencakup perubahan working tree lain yang belum di-commit).
+- `php artisan migrate:fresh --seed --no-interaction` SQLite berhasil; sesi aktual 2 minggu ter-seed dari versi Published.
+- `php artisan route:list --path=schedule-occurrences --except-vendor` -> 4 route.
+- `vendor/bin/pint --format agent` pada seluruh file PHP yang diubah/ditambahkan untuk P1-020 lolos.
+
 ## Langkah Selanjutnya
-- Lanjut P1-020 - Schedule occurrence generator sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Lanjut P1-021 - Teacher schedule sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

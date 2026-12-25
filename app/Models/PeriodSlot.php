@@ -46,12 +46,6 @@ class PeriodSlot extends Model
         ];
     }
 
-    /** Get the schedule occurrences that use this period slot. */
-    public function scheduleOccurrences(): HasMany
-    {
-        return $this->hasMany(ScheduleOccurrence::class);
-    }
-
     /** Get the teacher availability records configured for this period slot. */
     public function teacherAvailabilities(): HasMany
     {

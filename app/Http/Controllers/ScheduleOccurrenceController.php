@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Classroom;
-use App\Models\PeriodSlot;
 use App\Models\ScheduleOccurrence;
+use App\Models\ScheduleVersion;
 use App\Models\SchoolClass;
 use App\Models\Teacher;
+use App\Services\ScheduleOccurrenceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -14,114 +14,178 @@ use Illuminate\View\View;
 
 class ScheduleOccurrenceController extends Controller
 {
-    /** Display a listing of the resource. */
+    public function __construct(private readonly ScheduleOccurrenceService $occurrenceService) {}
+
+    /** Display a filterable list of actual schedule occurrences. */
     public function index(Request $request): View
     {
-        abort_unless(Gate::allows('view.schedule_occurrences'), 403);
+        abort_unless(Gate::allows('view.schedule-occurrences'), 403);
 
-        $search = trim((string) $request->query('q'));
-        $status = $request->query('status');
+        $filters = [
+            'search' => trim((string) $request->query('q')),
+            'schedule_version_id' => $request->query('schedule_version_id'),
+            'status' => $request->query('status'),
+            'date_from' => $this->validDate($request->query('date_from')),
+            'date_to' => $this->validDate($request->query('date_to')),
+            'class_id' => $request->query('class_id'),
+            'teacher_id' => $request->query('teacher_id'),
+        ];
 
         $scheduleOccurrences = ScheduleOccurrence::query()
-            ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($query) use ($search) {
-                    $query->where('day_of_week', 'like', "%{$search}%")
-                        ->orWhereHas('class', fn ($q) => $q->where('name', 'like', "%{$search}%"));
+            ->with([
+                'schedule.scheduleVersion.scheduleConfig',
+                'schoolClass',
+                'teacher',
+                'subject',
+                'classroom',
+            ])
+            ->when(
+                filled($filters['schedule_version_id']),
+                fn ($query) => $query->whereHas(
+                    'schedule',
+                    fn ($query) => $query->where('schedule_version_id', $filters['schedule_version_id'])
+                )
+            )
+            ->when(
+                in_array($filters['status'], ScheduleOccurrence::STATUSES, true),
+                fn ($query) => $query->where('status', $filters['status'])
+            )
+            ->when($filters['date_from'] !== null, fn ($query) => $query->whereDate('session_date', '>=', $filters['date_from']))
+            ->when($filters['date_to'] !== null, fn ($query) => $query->whereDate('session_date', '<=', $filters['date_to']))
+            ->when(filled($filters['class_id']), fn ($query) => $query->where('class_id', $filters['class_id']))
+            ->when(filled($filters['teacher_id']), fn ($query) => $query->where('teacher_id', $filters['teacher_id']))
+            ->when($filters['search'] !== '', function ($query) use ($filters): void {
+                $search = $filters['search'];
+
+                $query->where(function ($query) use ($search): void {
+                    $query->whereHas('subject', function ($query) use ($search): void {
+                        $query->where('name', 'like', "%{$search}%")
+                            ->orWhere('code', 'like', "%{$search}%");
+                    })->orWhereHas('schoolClass', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+                        ->orWhereHas('teacher', function ($query) use ($search): void {
+                            $query->where('full_name', 'like', "%{$search}%")
+                                ->orWhere('employee_number', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('classroom', function ($query) use ($search): void {
+                            $query->where('name', 'like', "%{$search}%")
+                                ->orWhere('code', 'like', "%{$search}%");
+                        });
                 });
             })
-            ->when(in_array($status, ['draft', 'feasible', 'published', 'cancelled'], true), fn ($query) => $query->where('status', $status))
-            ->with(['class', 'teacher', 'classroom', 'periodSlot'])
-            ->orderBy('day_of_week')
-            ->orderBy('hour_start')
+            ->orderBy('session_date')
+            ->orderBy('start_at')
+            ->orderBy('id')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('schedule_occurrences.index', [
+            'scheduleOccurrences' => $scheduleOccurrences,
+            'statuses' => ScheduleOccurrence::STATUS_LABELS,
+            'scheduleVersions' => ScheduleVersion::query()
+                ->with(['scheduleConfig.academicYear', 'scheduleConfig.semester'])
+                ->orderByDesc('schedule_config_id')
+                ->orderByDesc('version_number')
+                ->get(),
+            'classes' => SchoolClass::query()->orderBy('name')->get(),
+            'teachers' => Teacher::query()->orderBy('full_name')->get(),
+            'search' => $filters['search'],
+            'scheduleVersionId' => $filters['schedule_version_id'],
+            'status' => $filters['status'],
+            'dateFrom' => $filters['date_from'],
+            'dateTo' => $filters['date_to'],
+            'classId' => $filters['class_id'],
+            'teacherId' => $filters['teacher_id'],
+        ]);
+    }
+
+    /** Show the occurrence generator form for published schedule versions. */
+    public function create(Request $request): View
+    {
+        abort_unless(Gate::allows('generate.schedule-occurrences'), 403);
+
+        $publishedVersions = ScheduleVersion::query()
+            ->where('status', 'published')
+            ->with(['scheduleConfig.academicYear', 'scheduleConfig.semester'])
+            ->withCount('schedules as schedule_count')
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
             ->get();
 
-        $teachers = Teacher::all();
-        $classrooms = Classroom::all();
-        $periodSlots = PeriodSlot::all();
-        $classes = SchoolClass::active()->get();
+        $selectedVersionId = old(
+            'schedule_version_id',
+            $request->query('schedule_version_id', $publishedVersions->first()?->id)
+        );
 
-        return view('schedule_occurrences.index', compact('scheduleOccurrences', 'search', 'status', 'teachers', 'classrooms', 'periodSlots', 'classes'));
+        return view('schedule_occurrences.create', [
+            'publishedVersions' => $publishedVersions,
+            'selectedVersionId' => $selectedVersionId,
+            'startDate' => old('start_date', now()->startOfWeek()->toDateString()),
+            'endDate' => old('end_date', now()->startOfWeek()->addDays(13)->toDateString()),
+        ]);
     }
 
-    /** Show the create form. */
-    public function create(): View
-    {
-        abort_unless(Gate::allows('create.schedule_occurrences'), 403);
-
-        $teachers = Teacher::all();
-        $classrooms = Classroom::all();
-        $periodSlots = PeriodSlot::all();
-        $classes = SchoolClass::active()->get();
-
-        return view('schedule_occurrences.create', compact('teachers', 'classrooms', 'periodSlots', 'classes'));
-    }
-
-    /** Generate a scheduling candidate. */
+    /** Generate occurrences for the selected published version and date range. */
     public function generate(Request $request): RedirectResponse
     {
-        abort_unless(Gate::allows('generate.schedule'), 403);
+        abort_unless(Gate::allows('generate.schedule-occurrences'), 403);
 
-        $validated = $this->validateScheduleRequest($request);
-
-        // Get inputs
-        $classId = $validated['class_id'];
-        $teacherId = $validated['teacher_id'];
-        $classroomId = $validated['classroom_id'];
-        $periodSlotId = $validated['period_slot_id'];
-
-        $class = SchoolClass::find($classId);
-        $teacher = Teacher::find($teacherId);
-        $classroom = Classroom::find($classroomId);
-        $periodSlot = PeriodSlot::find($periodSlotId);
-
-        // Hard constraints check
-        $isFeasible = true;
-        $constraintsViolated = [];
-
-        // 1. Check room capacity
-        if ($class->capacity > $classroom->capacity) {
-            $isFeasible = false;
-            $constraintsViolated[] = "Kapasitas kelas ({$class->capacity}) melebihi kapasitas ruang ({$classroom->capacity})";
-        }
-
-        // 2. Check teacher availability (simplified - check if teacher has other classes at same time)
-        // In a full implementation, would check teacher's existing schedule
-        // For now, assume teacher is available
-
-        // 3. Check room availability (simplified)
-        // For now, assume room is available
-
-        $status = $isFeasible ? 'feasible' : 'draft';
-
-        // Create the schedule occurrence
-        $scheduleOccurrence = ScheduleOccurrence::create([
-            'class_id' => $classId,
-            'teacher_id' => $teacherId,
-            'classroom_id' => $classroomId,
-            'period_slot_id' => $periodSlotId,
-            'day_of_week' => $validated['day_of_week'],
-            'hour_start' => $validated['hour_start'],
-            'hour_end' => $validated['hour_end'],
-            'student_capacity' => $class->capacity,
-            'status' => $status,
+        $validated = $request->validate([
+            'schedule_version_id' => ['required', 'integer', 'exists:schedule_versions,id'],
+            'start_date' => ['required', 'date_format:Y-m-d'],
+            'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+        ], [
+            'end_date.after_or_equal' => 'Tanggal akhir harus sama dengan atau setelah tanggal awal.',
         ]);
 
-        return redirect()->route('schedule_occurrences.index')
-            ->with('status', $isFeasible ? 'Jadwal berhasil dibuat dengan constraints terpenuhi' : 'Jadwal dibuat (melanggar constraints: '.implode(', ', $constraintsViolated).')');
+        $scheduleVersion = ScheduleVersion::query()->findOrFail($validated['schedule_version_id']);
+        $summary = $this->occurrenceService->generate(
+            $scheduleVersion,
+            $validated['start_date'],
+            $validated['end_date'],
+            $request->user(),
+            $request
+        );
+
+        return redirect()
+            ->route('schedule-occurrences.index', [
+                'schedule_version_id' => $scheduleVersion->id,
+                'date_from' => $validated['start_date'],
+                'date_to' => $validated['end_date'],
+            ])
+            ->with(
+                'success',
+                'Generate sesi selesai: '.$summary['created'].' sesi dibuat, '.$summary['skipped'].' sesi dilewati.'
+            );
     }
 
-    /** Validate the schedule request. */
-    private function validateScheduleRequest(Request $request): array
+    /** Cancel a scheduled occurrence with a mandatory reason. */
+    public function cancel(Request $request, ScheduleOccurrence $scheduleOccurrence): RedirectResponse
     {
-        return $request->validate([
-            'class_id' => ['required', 'exists:classes,id'],
-            'teacher_id' => ['required', 'exists:users,id'],
-            'classroom_id' => ['required', 'exists:classrooms,id'],
-            'period_slot_id' => ['required', 'exists:period_slots,id'],
-            'day_of_week' => ['required', 'string'],
-            'hour_start' => ['required', 'integer', 'min:1', 'max:24'],
-            'hour_end' => ['required', 'integer', 'min:2', 'max:25'],
-            'hour_end' => ['greater_or_equal', 'hour_start'], // Custom validation
+        abort_unless(Gate::allows('cancel.schedule-occurrences'), 403);
+
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:500'],
+        ], [
+            'reason.required' => 'Alasan pembatalan wajib diisi.',
         ]);
+
+        $this->occurrenceService->cancel(
+            $scheduleOccurrence,
+            $request->user(),
+            $validated['reason'],
+            $request
+        );
+
+        return back()->with('success', 'Sesi aktual berhasil dibatalkan.');
+    }
+
+    /** Return the date string only when it matches YYYY-MM-DD. */
+    private function validDate(mixed $value): ?string
+    {
+        if (! is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
+            return null;
+        }
+
+        return $value;
     }
 }
