@@ -2,13 +2,12 @@
 
 namespace App\Models;
 
-use App\Models\Permission;
-use App\Models\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
@@ -42,6 +41,12 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class, 'role_user');
     }
 
+    /** Get the teacher record linked to this user account. */
+    public function teacher(): HasOne
+    {
+        return $this->hasOne(Teacher::class);
+    }
+
     /**
      * Get all permissions inherited from the user's roles.
      */
@@ -49,7 +54,7 @@ class User extends Authenticatable
     {
         return $this->roles()->with('permissions')->get()->reduce(function (Collection $permissions, Role $role) {
             return $permissions->merge($role->permissions);
-        }, new Collection())->unique('id');
+        }, new Collection)->unique('id');
     }
 
     /**

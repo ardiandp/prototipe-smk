@@ -271,6 +271,28 @@ Pengujian:
 - `php artisan route:list --path=schedule-occurrences --except-vendor` -> 4 route.
 - `vendor/bin/pint --format agent` pada seluruh file PHP yang diubah/ditambahkan untuk P1-020 lolos.
 
+## P1-021 - Teacher schedule (DONE)
+
+Deliverable: tampilan jadwal hari ini dan mingguan untuk guru yang tertaut ke akun.
+
+Perubahan:
+- Relasi `User::teacher()` (hasOne `Teacher`) untuk menautkan akun pengguna ke data guru.
+- `TeacherScheduleController` dengan halaman `today`, `weekly`, dan `show`: seluruh query occurrence dibatasi `teacher_id` milik guru yang tertaut ke pengguna login; halaman detail menolak occurrence guru lain dengan 403; parameter minggu divalidasi dan fallback ke minggu berjalan.
+- Route `teacher-schedule.today`, `teacher-schedule.weekly`, `teacher-schedule.show` di grup `auth`+`verified`; guest diarahkan ke login.
+- View AdminLTE `teacher_schedule.today` (tabel sesi hari ini: waktu, kelas, mapel, ruang, status kehadiran, tombol Buka), `teacher_schedule.weekly` (grid 7 hari dengan navigasi minggu sebelumnya/berikutnya dan pemilih tanggal), serta `teacher_schedule.show` (detail sesi); sesi hanya dapat dibuka oleh guru yang ditugaskan.
+- Status kehadiran sesi ditampilkan dari status occurrence melalui `ScheduleOccurrence::attendanceStateLabel()`: `Belum Diabsen` (scheduled), `Sudah Diabsen` (completed), `Dibatalkan` (cancelled).
+- Permission `view.teacher-schedule` ditambahkan ke `RolePermissionSeeder` dan `AppServiceProvider`; admin penuh, role `teacher` dan `homeroom_teacher` mendapat akses, principal/curriculum ditolak 403. Akun guru tanpa relasi `Teacher` melihat empty state dan tidak dapat membuka sesi.
+- Menu **Absensi > Jadwal Hari Ini** pada sidebar sesuai permission; tautan jadwal mingguan tersedia dari halaman jadwal hari ini.
+- `TeacherSeeder` membuat akun demo lokal yang tertaut ke guru: `guru.a@example.test` dan `guru.b@example.test` (role teacher) serta `wali.kelas@example.test` (role homeroom_teacher), password lokal `password`.
+
+Pengujian:
+- `php artisan test --compact tests/Feature/TeacherScheduleTest.php` -> 7 tests / 84 assertions, lolos.
+- `php artisan test --compact tests/Feature/TeacherScheduleTest.php tests/Feature/RbacNavigationTest.php tests/Feature/RbacGateTest.php tests/Feature/RbacManagementTest.php tests/Feature/ScheduleOccurrenceTest.php tests/Feature/TeacherAvailabilityTest.php` -> 50 tests / 600 assertions, lolos.
+- Full suite: `php artisan test --compact` -> 282 tests / 3131 assertions, lolos (mencakup perubahan working tree lain yang belum di-commit).
+- `php artisan migrate:fresh --seed --no-interaction` SQLite berhasil; akun guru demo tertaut ke data guru; sesi aktual 2 minggu ter-seed.
+- `php artisan route:list --path=teacher-schedule --except-vendor` -> 3 route.
+- `vendor/bin/pint --format agent` pada file PHP P1-021 lolos.
+
 ## Langkah Selanjutnya
-- Lanjut P1-021 - Teacher schedule sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Lanjut P1-022 - Attendance entry sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

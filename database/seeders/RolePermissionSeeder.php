@@ -124,6 +124,7 @@ class RolePermissionSeeder extends Seeder
             'view.schedule-occurrences' => 'schedule-occurrences',
             'generate.schedule-occurrences' => 'schedule-occurrences',
             'cancel.schedule-occurrences' => 'schedule-occurrences',
+            'view.teacher-schedule' => 'teacher-schedule',
         ];
 
         foreach ($permissions as $name => $module) {
@@ -191,8 +192,12 @@ class RolePermissionSeeder extends Seeder
                 'view.schedules',
                 'view.schedule-occurrences',
             ],
-            'teacher' => [],
-            'homeroom_teacher' => [],
+            'teacher' => [
+                'view.teacher-schedule',
+            ],
+            'homeroom_teacher' => [
+                'view.teacher-schedule',
+            ],
         ];
 
         foreach ($rolePermissions as $roleName => $permissionNames) {

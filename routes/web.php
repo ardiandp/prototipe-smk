@@ -27,6 +27,7 @@ use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherAssignmentController;
 use App\Http\Controllers\TeacherAvailabilityController;
 use App\Http\Controllers\TeacherController;
+use App\Http\Controllers\TeacherScheduleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -111,6 +112,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/schedule-occurrences/create', [ScheduleOccurrenceController::class, 'create'])->name('schedule-occurrences.create');
     Route::post('/schedule-occurrences/generate', [ScheduleOccurrenceController::class, 'generate'])->name('schedule-occurrences.generate');
     Route::post('/schedule-occurrences/{scheduleOccurrence}/cancel', [ScheduleOccurrenceController::class, 'cancel'])->name('schedule-occurrences.cancel');
+
+    Route::get('/teacher-schedule', [TeacherScheduleController::class, 'today'])->name('teacher-schedule.today');
+    Route::get('/teacher-schedule/weekly', [TeacherScheduleController::class, 'weekly'])->name('teacher-schedule.weekly');
+    Route::get('/teacher-schedule/{scheduleOccurrence}', [TeacherScheduleController::class, 'show'])->name('teacher-schedule.show');
 });
 
 Route::middleware('auth')->group(function () {

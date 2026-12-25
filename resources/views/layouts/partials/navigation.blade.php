@@ -177,6 +177,21 @@
                 </li>
             @endcanany
 
+            @can('view.teacher-schedule')
+                <li class="nav-item {{ request()->routeIs('teacher-schedule.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('teacher-schedule.*') ? 'active' : '' }}">
+                        <p>Absensi <span class="nav-arrow">&#8250;</span></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="{{ route('teacher-schedule.today') }}" class="nav-link {{ request()->routeIs('teacher-schedule.*') ? 'active' : '' }}">
+                                <p>Jadwal Hari Ini</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            @endcan
+
             @canany(['view.students', 'view.guardians'])
                 <li class="nav-item {{ request()->routeIs('students.*', 'guardians.*') ? 'menu-open' : '' }}">
                     <a href="#" class="nav-link {{ request()->routeIs('students.*', 'guardians.*') ? 'active' : '' }}">

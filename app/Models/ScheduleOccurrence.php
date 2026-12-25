@@ -130,4 +130,14 @@ class ScheduleOccurrence extends Model
     {
         return self::STATUS_LABELS[$this->status] ?? ucfirst((string) $this->status);
     }
+
+    /** Get the readable attendance state label for this occurrence. */
+    public function attendanceStateLabel(): string
+    {
+        return match ($this->status) {
+            'completed' => 'Sudah Diabsen',
+            'cancelled' => 'Dibatalkan',
+            default => 'Belum Diabsen',
+        };
+    }
 }
