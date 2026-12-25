@@ -177,20 +177,29 @@
                 </li>
             @endcanany
 
-            @can('view.teacher-schedule')
-                <li class="nav-item {{ request()->routeIs('teacher-schedule.*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->routeIs('teacher-schedule.*') ? 'active' : '' }}">
+            @canany(['view.teacher-schedule', 'view.student-attendances'])
+                <li class="nav-item {{ request()->routeIs('teacher-schedule.*', 'student-attendances.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('teacher-schedule.*', 'student-attendances.*') ? 'active' : '' }}">
                         <p>Absensi <span class="nav-arrow">&#8250;</span></p>
                     </a>
                     <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a href="{{ route('teacher-schedule.today') }}" class="nav-link {{ request()->routeIs('teacher-schedule.*') ? 'active' : '' }}">
-                                <p>Jadwal Hari Ini</p>
-                            </a>
-                        </li>
+                        @can('view.teacher-schedule')
+                            <li class="nav-item">
+                                <a href="{{ route('teacher-schedule.today') }}" class="nav-link {{ request()->routeIs('teacher-schedule.*') ? 'active' : '' }}">
+                                    <p>Jadwal Hari Ini</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('view.student-attendances')
+                            <li class="nav-item">
+                                <a href="{{ route('student-attendances.index') }}" class="nav-link {{ request()->routeIs('student-attendances.*') ? 'active' : '' }}">
+                                    <p>Input Absensi</p>
+                                </a>
+                            </li>
+                        @endcan
                     </ul>
                 </li>
-            @endcan
+            @endcanany
 
             @canany(['view.students', 'view.guardians'])
                 <li class="nav-item {{ request()->routeIs('students.*', 'guardians.*') ? 'menu-open' : '' }}">

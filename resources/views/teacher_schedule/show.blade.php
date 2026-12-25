@@ -11,6 +11,9 @@
             <div class="small text-muted">{{ $teacher->full_name }} ({{ $teacher->employee_number ?? '-' }})</div>
         </div>
         <div class="d-flex flex-wrap gap-2">
+            @can('view.student-attendances')
+                <a href="{{ route('student-attendances.entry', $occurrence) }}" class="btn btn-primary btn-sm">Absensi Sesi</a>
+            @endcan
             <a href="{{ route('teacher-schedule.today') }}" class="btn btn-outline-secondary btn-sm">Jadwal Hari Ini</a>
             <a href="{{ route('teacher-schedule.weekly', ['week' => $weekStart]) }}" class="btn btn-outline-primary btn-sm">Jadwal Mingguan</a>
         </div>

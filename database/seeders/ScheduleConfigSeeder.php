@@ -3,9 +3,12 @@
 namespace Database\Seeders;
 
 use App\Models\AcademicYear;
+use App\Models\Schedule;
 use App\Models\ScheduleConfig;
+use App\Models\ScheduleOccurrence;
 use App\Models\ScheduleVersion;
 use App\Models\Semester;
+use App\Models\StudentAttendance;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -14,6 +17,9 @@ class ScheduleConfigSeeder extends Seeder
     /** Seed a deterministic schedule configuration with its initial draft version. */
     public function run(): void
     {
+        StudentAttendance::query()->delete();
+        ScheduleOccurrence::query()->delete();
+        Schedule::query()->delete();
         ScheduleVersion::query()->delete();
         ScheduleConfig::query()->delete();
 

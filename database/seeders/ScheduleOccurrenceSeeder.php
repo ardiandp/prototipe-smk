@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\ScheduleOccurrence;
 use App\Models\ScheduleVersion;
+use App\Models\StudentAttendance;
 use App\Models\User;
 use App\Services\ScheduleOccurrenceService;
 use Illuminate\Database\Seeder;
@@ -13,6 +14,7 @@ class ScheduleOccurrenceSeeder extends Seeder
     /** Generate at least two weeks of demo occurrences from the published schedule. */
     public function run(): void
     {
+        StudentAttendance::query()->delete();
         ScheduleOccurrence::query()->delete();
 
         $publishedVersion = ScheduleVersion::query()

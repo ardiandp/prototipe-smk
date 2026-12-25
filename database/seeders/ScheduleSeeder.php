@@ -9,6 +9,7 @@ use App\Models\ScheduleConfig;
 use App\Models\ScheduleOccurrence;
 use App\Models\ScheduleVersion;
 use App\Models\SchoolDay;
+use App\Models\StudentAttendance;
 use App\Models\TeacherAssignment;
 use App\Models\User;
 use App\Services\ScheduleValidator;
@@ -22,6 +23,7 @@ class ScheduleSeeder extends Seeder
      */
     public function run(): void
     {
+        StudentAttendance::query()->delete();
         ScheduleOccurrence::query()->delete();
         Schedule::query()->delete();
 

@@ -293,6 +293,25 @@ Pengujian:
 - `php artisan route:list --path=teacher-schedule --except-vendor` -> 3 route.
 - `vendor/bin/pint --format agent` pada file PHP P1-021 lolos.
 
+## P1-022 - Attendance entry (DONE)
+
+Deliverable: UI dan transaksi absensi per occurrence.
+
+Perubahan:
+- Migration `student_attendances` sesuai DB spec: FK `schedule_occurrence_id`, `student_id`, `recorded_by` (users) dengan `restrictOnDelete()`, status kehadiran, `notes`, `submitted_at`, `corrected_at`, timestamps, unique constraint `(schedule_occurrence_id, student_id)` serta indeks pendukung.
+- Model `StudentAttendance` dengan konstanta `STATUSES`/`STATUS_LABELS`, relasi `occurrence`, `student`, `recordedBy`, helper `isSubmitted()`/`isCorrected()`/`statusLabel()`, dan scope `submitted()`/`draft()`; relasi `attendances()` ditambahkan pada `ScheduleOccurrence` dan `Student`.
+- `StudentAttendanceService`: roster siswa dari enrollment kelas yang berlaku pada `session_date` (status aktif/selesai/transfer dan rentang tanggal inklusif; enrollment batal/kelas lain/belum mulai tidak masuk), validasi payload harus persis sesuai roster, status harus salah satu dari `present/sick/permitted/absent/late/excused`, simpan draft, serta submit transaksional yang mengunci baris (`submitted_at`), mengubah occurrence menjadi `completed`, dan menulis audit `student_attendance.submitted`.
+- `StudentAttendanceController` dan route `student-attendances.index`, `.entry`, `.draft`, `.submit` dalam grup `auth`+`verified`; guru hanya dapat membuka/mengisi occurrence miliknya, occurrence guru lain ditolak 403, user tanpa permission ditolak 403, sesi batal tidak dapat diabsen, dan absensi terkirim tidak dapat ditimpa lewat alur normal (hanya melalui koreksi).
+- Permission `view.student-attendances`, `record.student-attendances`, `submit.student-attendances`, dan `view-all.student-attendances` terdaftar di `RolePermissionSeeder` dan `AppServiceProvider`: admin penuh; teacher/homeroom_teacher dapat input; principal/curriculum hanya baca (view-all) tanpa mutasi.
+- View AdminLTE `student_attendances.index` (sesi hari ini + status) dan `student_attendances.entry` (roster siswa, kontrol status per siswa, catatan opsional, tombol Tandai Semua Hadir, Simpan Draft, Kirim Absensi dengan konfirmasi, tampilan terkunci setelah submit); menu **Absensi > Input Absensi** dan tautan dari detail jadwal guru.
+- `StudentAttendanceFactory`, `StudentAttendanceSeeder` (4 occurrence terkirim dengan seluruh 6 status terdistribusi dan occurrence lain belum diabsen), terdaftar di `DatabaseSeeder`; `ScheduleSeeder`/`ScheduleOccurrenceSeeder` membersihkan attendance sebelum occurrence saat seeder dijalankan.
+
+Pengujian:
+- `php artisan test --compact tests/Feature/AttendanceEntryTest.php` -> 13 tests / 182 assertions, lolos.
+- Full suite: `php artisan test --compact` -> 295 tests / 3313 assertions, lolos (mencakup perubahan working tree lain yang belum di-commit).
+- `php artisan migrate:fresh --seed --no-interaction` SQLite berhasil; 12 baris absensi ter-seed (4 occurrence completed, 20 occurrence scheduled belum diabsen; status `absent`/`excused`/`late`/`permitted`/`present`/`sick` masing-masing 2 baris).
+- `vendor/bin/pint --format agent` pada file PHP P1-022 lolos.
+
 ## Langkah Selanjutnya
-- Lanjut P1-022 - Attendance entry sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Lanjut P1-023 - Attendance correction sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'schedule_id',
@@ -87,6 +88,12 @@ class ScheduleOccurrence extends Model
     public function classroom(): BelongsTo
     {
         return $this->belongsTo(Classroom::class);
+    }
+
+    /** Get the attendance rows recorded for this session. */
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(StudentAttendance::class);
     }
 
     /** Limit the query to scheduled occurrences. */

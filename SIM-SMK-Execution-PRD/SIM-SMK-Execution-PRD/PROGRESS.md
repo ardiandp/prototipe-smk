@@ -10,7 +10,7 @@
 - [x] Task 0.4 baseline tests and Git completed (`docs/GIT_BASELINE.md`).
 - [x] Task 0.5 Livewire integration completed (`docs/LIVEWIRE_INTEGRATION.md`).
 - [x] Phase 0 audit completed.
-- [x] Phase 1 implementation started (P1-003/P1-004 completed; P1-005 committed `17f8a70`; P1-006 committed `9106687`; P1-007 committed `e0603c8`; P1-015 melalui P1-017 selesai dan di-commit per task; P1-018 selesai; P1-019 selesai; P1-020 selesai; P1-021 selesai).
+- [x] Phase 1 implementation started (P1-003/P1-004 completed; P1-005 committed `17f8a70`; P1-006 committed `9106687`; P1-007 committed `e0603c8`; P1-015 melalui P1-017 selesai dan di-commit per task; P1-018 selesai; P1-019 selesai; P1-020 selesai; P1-021 selesai; P1-022 selesai).
 - [ ] Phase 1 acceptance passed.
 - [ ] Phase 2 implementation started.
 - [ ] Phase 2 acceptance passed.
@@ -19,10 +19,10 @@
 - [ ] Phase 4 readiness passed.
 
 ## Current active phase
-Phase 1 - Academic Foundation (P1-021 selesai; siap lanjut P1-022).
+Phase 1 - Academic Foundation (P1-022 selesai; siap lanjut P1-023).
 
 ## Current active task
-P1-021 - Teacher schedule selesai; berikutnya P1-022 - Attendance entry.
+P1-022 - Attendance entry selesai; berikutnya P1-023 - Attendance correction.
 
 ## Decision log
 | Decision | Value |
@@ -67,6 +67,7 @@ P1-021 - Teacher schedule selesai; berikutnya P1-022 - Attendance entry.
 | 2026-12-24 | P1-019 - Schedule publication | Alur review/publish/archive versi jadwal dalam transaksi, validasi publikasi (entri, slot, kapasitas, ketersediaan, penugasan, bentrok), konfirmasi publikasi dengan versi dan kelas terdampak, auto-archive versi published sebelumnya, kunci edit/hapus versi & entri published/archived, `audit_logs` + `AuditLogger`, permission review/publish/archive, seeder 1 versi valid published + 1 draft bentrok | `php artisan test --compact --filter='SchedulePublicationTest'`: 11 passed, 240 assertions; related suite 41 passed, 815 assertions; full suite 263 passed, 2832 assertions | P1-019 (lihat `git log`) |
 | 2026-12-25 | P1-020 - Schedule occurrence generator | Restrukturisasi `schedule_occurrences` sesuai DB spec (unique `schedule_id+session_date`, status scheduled/cancelled/completed, alasan batal), generator sesi aktual transaksional dari versi Published yang idempotent dan tidak menimpa sesi lampau, pembatalan dengan alasan + audit log, halaman/filter sesi aktual, permission view/generate/cancel, seeder minimal 2 minggu sesi dari versi Published | `php artisan test --compact tests/Feature/ScheduleOccurrenceTest.php`: 12 passed, 215 assertions; full suite 275 passed, 3047 assertions | P1-020 (lihat `git log`) |
 | 2026-12-25 | P1-021 - Teacher schedule | Jadwal hari ini dan mingguan terbatas pada guru yang tertaut ke akun (`User::teacher()`), halaman detail session hanya untuk occurrence milik sendiri, status kehadiran sesi, permission `view.teacher-schedule` (teacher/homeroom_teacher/admin), menu Absensi > Jadwal Hari Ini, akun demo guru tertaut di `TeacherSeeder` | `php artisan test --compact tests/Feature/TeacherScheduleTest.php`: 7 passed, 84 assertions; related suite 50 passed, 600 assertions; full suite 282 passed, 3131 assertions | P1-021 (lihat `git log`) |
+| 2026-12-25 | P1-022 - Attendance entry | UI & transaksi absensi per occurrence: `student_attendances` + model/factory/seeder, roster dari enrollment efektif pada tanggal sesi, draft & submit transaksi (kunci edit setelah submit), validasi status/payload, RBAC + menu Input Absensi, seeder status tersebar + sesi belum diabsen/terkirim | `php artisan test --compact tests/Feature/AttendanceEntryTest.php`: 13 passed, 182 assertions; full suite 295 passed, 3313 assertions | P1-022 (lihat `git log`) |
 
 ## Known issues
 - Livewire sudah terpasang (`livewire/livewire` v4.4.10) dan terhubung ke layout AdminLTE.

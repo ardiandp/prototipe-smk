@@ -75,6 +75,12 @@ class Student extends Model
         return $this->hasMany(ClassEnrollment::class);
     }
 
+    /** Get the lesson attendance rows for this student. */
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(StudentAttendance::class);
+    }
+
     /** Limit the query to active students. */
     public function scopeActive($query)
     {

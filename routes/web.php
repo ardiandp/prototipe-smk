@@ -22,6 +22,7 @@ use App\Http\Controllers\ScheduleVersionController;
 use App\Http\Controllers\SchoolDayController;
 use App\Http\Controllers\SchoolProfileController;
 use App\Http\Controllers\SemesterController;
+use App\Http\Controllers\StudentAttendanceController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherAssignmentController;
@@ -116,6 +117,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/teacher-schedule', [TeacherScheduleController::class, 'today'])->name('teacher-schedule.today');
     Route::get('/teacher-schedule/weekly', [TeacherScheduleController::class, 'weekly'])->name('teacher-schedule.weekly');
     Route::get('/teacher-schedule/{scheduleOccurrence}', [TeacherScheduleController::class, 'show'])->name('teacher-schedule.show');
+
+    Route::get('/student-attendances', [StudentAttendanceController::class, 'index'])->name('student-attendances.index');
+    Route::get('/student-attendances/{scheduleOccurrence}', [StudentAttendanceController::class, 'entry'])->name('student-attendances.entry');
+    Route::post('/student-attendances/{scheduleOccurrence}/draft', [StudentAttendanceController::class, 'draft'])->name('student-attendances.draft');
+    Route::post('/student-attendances/{scheduleOccurrence}/submit', [StudentAttendanceController::class, 'submit'])->name('student-attendances.submit');
 });
 
 Route::middleware('auth')->group(function () {
