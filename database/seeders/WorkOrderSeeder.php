@@ -12,11 +12,11 @@ class WorkOrderSeeder extends Seeder
 {
     public function run(): void
     {
-        $products = Product::all()->pluck('id');
-        $tefaUnits = TefaUnit::all()->pluck('id');
-        $customers = User::query()->pluck('id');
+        $products = Product::query()->orderBy('id')->pluck('id');
+        $tefaUnits = TefaUnit::query()->orderBy('id')->pluck('id');
+        $customers = User::query()->orderBy('id')->pluck('id');
         $firstCustomer = $customers->first();
-        $randomCustomer = $customers->isNotEmpty() ? $customers->random() : null;
+        $secondCustomer = $customers->get(1, $firstCustomer);
 
         $workOrders = [
             [
@@ -29,9 +29,9 @@ class WorkOrderSeeder extends Seeder
                 'status' => 'approved',
             ],
             [
-                'product_id' => $products->random(),
-                'tefa_unit_id' => $tefaUnits->random(),
-                'customer_id' => $randomCustomer,
+                'product_id' => $products->get(1, $products->first()),
+                'tefa_unit_id' => $tefaUnits->get(1, $tefaUnits->first()),
+                'customer_id' => $secondCustomer,
                 'order_number' => 'TEFA-2024-002',
                 'description' => 'Pembuatan seragam kelas XI',
                 'quantity' => 40,
@@ -40,7 +40,7 @@ class WorkOrderSeeder extends Seeder
         ];
 
         foreach ($workOrders as $workOrder) {
-            WorkOrder::create($workOrder);
+            WorkOrder::query()->updateOrCreate(['order_number' => $workOrder['order_number']], $workOrder);
         }
     }
 }

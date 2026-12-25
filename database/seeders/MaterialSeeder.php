@@ -37,7 +37,7 @@ class MaterialSeeder extends Seeder
         ];
 
         foreach ($materials as $material) {
-            Material::create($material);
+            Material::query()->updateOrCreate(['code' => $material['code']], $material);
         }
     }
 }

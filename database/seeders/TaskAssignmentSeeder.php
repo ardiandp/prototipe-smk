@@ -13,10 +13,12 @@ class TaskAssignmentSeeder extends Seeder
 {
     public function run(): void
     {
-        $workOrders = WorkOrder::all()->pluck('id');
-        $students = Student::inRandomOrder()->take(5)->pluck('id');
-        $teachers = User::inRandomOrder()->take(3)->pluck('id');
-        $materials = Material::inRandomOrder()->take(3)->pluck('id');
+        $workOrders = WorkOrder::query()->orderBy('id')->pluck('id');
+        $students = Student::query()->orderBy('id')->take(5)->pluck('id');
+        $teachers = User::query()->orderBy('id')->take(3)->pluck('id');
+        $materials = Material::query()->orderBy('id')->take(3)->pluck('id');
+
+        TaskAssignment::query()->delete();
 
         $taskAssignments = [
             [
@@ -30,10 +32,10 @@ class TaskAssignmentSeeder extends Seeder
                 'output_quantity' => 10,
             ],
             [
-                'work_order_id' => $workOrders->random(),
-                'student_id' => $students->random(),
+                'work_order_id' => $workOrders->get(1, $workOrders->first()),
+                'student_id' => $students->get(1, $students->first()),
                 'teacher_id' => null,
-                'material_id' => $materials->random(),
+                'material_id' => $materials->get(1, $materials->first()),
                 'task_name' => 'Inspeksi kualitas',
                 'instructions' => 'Inspeksi akhir produk',
                 'status' => 'pending',

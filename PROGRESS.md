@@ -312,6 +312,22 @@ Pengujian:
 - `php artisan migrate:fresh --seed --no-interaction` SQLite berhasil; 12 baris absensi ter-seed (4 occurrence completed, 20 occurrence scheduled belum diabsen; status `absent`/`excused`/`late`/`permitted`/`present`/`sick` masing-masing 2 baris).
 - `vendor/bin/pint --format agent` pada file PHP P1-022 lolos.
 
+## Perbaikan Idempotensi Seeder TEFA (DONE)
+
+Tindak lanjut catatan P1-022: `db:seed` dapat dijalankan ulang tanpa `migrate:fresh`.
+
+Perubahan:
+- `TefaUnitSeeder`, `ProductSeeder`, `MaterialSeeder`, dan `WorkOrderSeeder` memakai `updateOrCreate` berdasarkan kode unik agar tidak melanggar unique constraint saat dijalankan ulang; referensi kompetensi/unit/produk/user dipilih deterministik.
+- `TaskAssignmentSeeder` memilih pasangan work order/siswa yang deterministik dan berbeda sehingga tidak flaky terhadap unique `(work_order_id, student_id)`, serta membersihkan task assignment sebelum membuat data contoh.
+- `MaterialLedgerSeeder` memilih referensi deterministik dan membersihkan `material_ledger` sebelum membuat ulang dua entri contoh.
+- Test regresi `DatabaseSeederIdempotencyTest` menjalankan `DatabaseSeeder` dua kali dan memastikan jumlah baris TEFA tetap 3 unit, 3 produk, 3 material, 2 work order, 2 task assignment, dan 2 ledger.
+
+Pengujian:
+- `php artisan test --compact tests/Feature/DatabaseSeederIdempotencyTest.php` -> 1 test / 12 assertions, lolos.
+- Full suite: `php artisan test --compact` -> 296 tests / 3325 assertions, lolos (mencakup perubahan working tree lain yang belum di-commit).
+- `php artisan migrate:fresh --seed --no-interaction` lalu `php artisan db:seed --no-interaction` berhasil; jumlah baris TEFA tetap 3/3/3/2/2/2 dan tidak ada error constraint.
+- `vendor/bin/pint --format agent` pada file PHP yang diubah/ditambahkan lolos.
+
 ## Langkah Selanjutnya
 - Lanjut P1-023 - Attendance correction sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

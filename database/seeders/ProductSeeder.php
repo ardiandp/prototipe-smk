@@ -10,7 +10,7 @@ class ProductSeeder extends Seeder
 {
     public function run(): void
     {
-        $tefaUnits = TefaUnit::all()->pluck('id');
+        $tefaUnits = TefaUnit::query()->orderBy('id')->pluck('id');
 
         $products = [
             [
@@ -23,7 +23,7 @@ class ProductSeeder extends Seeder
                 'status' => 'available',
             ],
             [
-                'tefa_unit_id' => $tefaUnits->random(),
+                'tefa_unit_id' => $tefaUnits->get(1, $tefaUnits->first()),
                 'name' => 'Sepatu Sekolah',
                 'code' => 'PRD-002',
                 'description' => 'Sepatu formal siswa',
@@ -32,7 +32,7 @@ class ProductSeeder extends Seeder
                 'status' => 'available',
             ],
             [
-                'tefa_unit_id' => $tefaUnits->random(),
+                'tefa_unit_id' => $tefaUnits->get(2, $tefaUnits->first()),
                 'name' => 'Tas Pelajaran',
                 'code' => 'PRD-003',
                 'description' => 'Tas untuk menghartikan alat tulis',
@@ -43,7 +43,7 @@ class ProductSeeder extends Seeder
         ];
 
         foreach ($products as $product) {
-            Product::create($product);
+            Product::query()->updateOrCreate(['code' => $product['code']], $product);
         }
     }
 }

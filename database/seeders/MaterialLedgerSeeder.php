@@ -12,11 +12,13 @@ class MaterialLedgerSeeder extends Seeder
 {
     public function run(): void
     {
-        $materials = Material::all()->pluck('id');
-        $workOrders = WorkOrder::all()->pluck('id');
-        $teachers = User::query()->pluck('id');
+        $materials = Material::query()->orderBy('id')->pluck('id');
+        $workOrders = WorkOrder::query()->orderBy('id')->pluck('id');
+        $teachers = User::query()->orderBy('id')->pluck('id');
         $firstTeacher = $teachers->first();
-        $randomTeacher = $teachers->isNotEmpty() ? $teachers->random() : null;
+        $secondTeacher = $teachers->get(1, $firstTeacher);
+
+        MaterialLedger::query()->delete();
 
         $ledgerEntries = [
             [
@@ -29,9 +31,9 @@ class MaterialLedgerSeeder extends Seeder
                 'reason' => 'Persediaan awal produksi',
             ],
             [
-                'material_id' => $materials->random(),
+                'material_id' => $materials->get(1, $materials->first()),
                 'work_order_id' => null,
-                'teacher_id' => $randomTeacher,
+                'teacher_id' => $secondTeacher,
                 'type' => 'return',
                 'quantity' => 5,
                 'balance_after' => 105,

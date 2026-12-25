@@ -2,15 +2,15 @@
 
 namespace Database\Seeders;
 
-use App\Models\TefaUnit;
 use App\Models\Competency;
+use App\Models\TefaUnit;
 use Illuminate\Database\Seeder;
 
 class TefaUnitSeeder extends Seeder
 {
     public function run(): void
     {
-        $competencies = Competency::all()->pluck('id');
+        $competencies = Competency::query()->orderBy('id')->pluck('id');
 
         $units = [
             [
@@ -32,7 +32,7 @@ class TefaUnitSeeder extends Seeder
             [
                 'name' => 'Kebun Organik',
                 'code' => 'TEFA-003',
-                'competency_id' => $competencies->random(),
+                'competency_id' => $competencies->get(1, $competencies->first()),
                 'description' => 'Unit pertanian organik',
                 'capacity' => 20,
                 'status' => 'planned',
@@ -40,7 +40,7 @@ class TefaUnitSeeder extends Seeder
         ];
 
         foreach ($units as $unit) {
-            TefaUnit::create($unit);
+            TefaUnit::query()->updateOrCreate(['code' => $unit['code']], $unit);
         }
     }
 }
