@@ -6,6 +6,8 @@ use App\Models\AcademicYear;
 use App\Models\ScheduleConfig;
 use App\Models\ScheduleVersion;
 use App\Models\Semester;
+use App\Services\SchedulePublicationService;
+use App\Services\ScheduleValidator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +18,11 @@ use Illuminate\View\View;
 
 class ScheduleConfigController extends Controller
 {
+    public function __construct(
+        private readonly ScheduleValidator $scheduleValidator,
+        private readonly SchedulePublicationService $schedulePublicationService,
+    ) {}
+
     /** Display a searchable, filterable list of schedule configurations. */
     public function index(Request $request): View
     {
@@ -96,11 +103,22 @@ class ScheduleConfigController extends Controller
         $scheduleConfig->load(['academicYear', 'semester']);
 
         $versions = $scheduleConfig->scheduleVersions()
-            ->with(['creator', 'publisher'])
+            ->with(['scheduleConfig.academicYear', 'scheduleConfig.semester', 'creator', 'publisher'])
+            ->withCount('schedules as schedule_count')
             ->orderByDesc('version_number')
             ->get();
 
-        return view('schedule_configs.show', compact('scheduleConfig', 'versions'));
+        $versionMeta = [];
+
+        foreach ($versions as $version) {
+            $versionMeta[$version->id] = [
+                'schedule_count' => (int) $version->schedule_count,
+                'conflicts' => $this->scheduleValidator->detectConflicts($version->id),
+                'affected_classes' => $this->schedulePublicationService->affectedClasses($version),
+            ];
+        }
+
+        return view('schedule_configs.show', compact('scheduleConfig', 'versions', 'versionMeta'));
     }
 
     /** Show the edit form. */

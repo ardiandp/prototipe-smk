@@ -51,6 +51,15 @@
             <a href="{{ route('schedule-versions.create', ['schedule_config_id' => $scheduleConfig->id]) }}" class="btn btn-primary btn-sm">Tambah Versi Draft</a>
         @endcan
     </div>
+    <div class="card-body border-bottom py-2">
+        <div class="small text-muted">
+            Alur publikasi: <span class="badge text-bg-warning">Draft</span>
+            &rarr; <span class="badge text-bg-info">Review</span>
+            &rarr; <span class="badge text-bg-success">Dipublikasikan</span>
+            &rarr; <span class="badge text-bg-secondary">Diarsipkan</span>.
+            Hanya versi Review yang lolos validasi yang dapat dipublikasikan; versi Dipublikasikan dan Diarsipkan bersifat hanya-baca.
+        </div>
+    </div>
     <div class="card-body table-responsive p-0">
         <table class="table table-hover align-middle mb-0">
             <thead>
@@ -58,40 +67,61 @@
                     <th>Nomor Versi</th>
                     <th>Status</th>
                     <th>Dibuat Oleh</th>
-                    <th>Dibuat Pada</th>
                     <th>Catatan</th>
+                    <th>Validasi &amp; Kelas Terdampak</th>
                     <th class="text-end">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($versions as $version)
-                    <tr>
-                        <td class="fw-semibold font-monospace">v{{ $version->version_number }}</td>
+                    @php
+                        $meta = $versionMeta[$version->id] ?? [
+                            'schedule_count' => 0,
+                            'conflicts' => [],
+                            'affected_classes' => [],
+                        ];
+                        $versionStatusClass = match ($version->status) {
+                            'published' => 'text-bg-success',
+                            'review' => 'text-bg-info',
+                            'archived' => 'text-bg-secondary',
+                            default => 'text-bg-warning',
+                        };
+                    @endphp
+                    <tr class="{{ $version->status === 'published' ? 'table-success' : ($version->status === 'draft' ? 'table-warning' : '') }}">
+                        <td class="fw-semibold font-monospace">
+                            v{{ $version->version_number }}
+                            <div class="small text-muted fw-normal">{{ $version->created_at?->format('d/m/Y H:i') ?? '-' }}</div>
+                        </td>
                         <td>
-                            @php
-                                $versionStatusClass = match ($version->status) {
-                                    'published' => 'text-bg-success',
-                                    'review' => 'text-bg-info',
-                                    'archived' => 'text-bg-secondary',
-                                    default => 'text-bg-warning',
-                                };
-                            @endphp
                             <span class="badge {{ $versionStatusClass }}">{{ \App\Models\ScheduleVersion::STATUS_LABELS[$version->status] ?? ucfirst($version->status) }}</span>
+                            @if ($version->published_at)
+                                <div class="small text-muted mt-1">
+                                    {{ $version->publisher?->name ?? '-' }}
+                                    &middot; {{ $version->published_at->format('d/m/Y H:i') }}
+                                </div>
+                            @endif
                         </td>
                         <td>{{ $version->creator?->name ?? '-' }}</td>
-                        <td>{{ $version->created_at?->format('d/m/Y H:i') ?? '-' }}</td>
                         <td>{{ $version->notes ?: '-' }}</td>
+                        <td>
+                            <div class="small mb-1">{{ $meta['schedule_count'] }} entri jadwal</div>
+                            @if ($meta['schedule_count'] === 0)
+                                <span class="badge text-bg-secondary">Belum ada entri</span>
+                            @elseif (count($meta['conflicts']) > 0)
+                                <span class="badge text-bg-danger">{{ count($meta['conflicts']) }} konflik</span>
+                            @else
+                                <span class="badge text-bg-success">Valid</span>
+                            @endif
+                            @if ($meta['affected_classes'] !== [])
+                                <div class="mt-1 d-flex flex-wrap gap-1">
+                                    @foreach ($meta['affected_classes'] as $className)
+                                        <span class="badge text-bg-light border">{{ $className }}</span>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </td>
                         <td class="text-end">
-                            @can('update.schedule-versions')
-                                <a href="{{ route('schedule-versions.edit', $version) }}" class="btn btn-sm btn-outline-primary">Ubah</a>
-                            @endcan
-                            @can('delete.schedule-versions')
-                                <form method="POST" action="{{ route('schedule-versions.destroy', $version) }}" class="d-inline" onsubmit="return confirm('Hapus versi jadwal ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-                                </form>
-                            @endcan
+                            @include('schedule_versions._actions', ['version' => $version])
                         </td>
                     </tr>
                 @empty

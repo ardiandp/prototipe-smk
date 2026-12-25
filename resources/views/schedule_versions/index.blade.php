@@ -86,19 +86,12 @@
                         <td>{{ $version->creator?->name ?? '-' }}</td>
                         <td>{{ $version->notes ?: '-' }}</td>
                         <td class="text-end">
-                            @if ($version->scheduleConfig)
-                                <a href="{{ route('schedule-configs.show', $version->scheduleConfig) }}" class="btn btn-sm btn-outline-secondary">Detail</a>
-                            @endif
-                            @can('update.schedule-versions')
-                                <a href="{{ route('schedule-versions.edit', $version) }}" class="btn btn-sm btn-outline-primary">Ubah</a>
-                            @endcan
-                            @can('delete.schedule-versions')
-                                <form method="POST" action="{{ route('schedule-versions.destroy', $version) }}" class="d-inline" onsubmit="return confirm('Hapus versi jadwal ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-                                </form>
-                            @endcan
+                            <div class="d-flex flex-wrap justify-content-end align-items-center gap-1">
+                                @if ($version->scheduleConfig)
+                                    <a href="{{ route('schedule-configs.show', $version->scheduleConfig) }}" class="btn btn-sm btn-outline-secondary">Detail</a>
+                                @endif
+                                @include('schedule_versions._actions', ['version' => $version])
+                            </div>
                         </td>
                     </tr>
                 @empty

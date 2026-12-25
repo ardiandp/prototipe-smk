@@ -126,6 +126,9 @@ class ScheduleController extends Controller
         abort_unless(Gate::allows('create.schedules'), 403);
 
         $options = $this->formOptions();
+        $options['scheduleVersions'] = $options['scheduleVersions']
+            ->where('status', 'draft')
+            ->values();
         $selectedVersionId = old(
             'schedule_version_id',
             $request->query('schedule_version_id', $options['scheduleVersions']->first()?->id)
@@ -149,6 +152,12 @@ class ScheduleController extends Controller
             ->with('scheduleConfig')
             ->findOrFail($validated['schedule_version_id']);
 
+        if ($scheduleVersion->status !== 'draft') {
+            throw ValidationException::withMessages([
+                'schedule_version_id' => 'Jadwal hanya dapat ditambahkan pada versi berstatus Draft.',
+            ]);
+        }
+
         $data = $this->buildPayload($scheduleVersion, $validated);
         Schedule::query()->create($data);
 
@@ -158,7 +167,7 @@ class ScheduleController extends Controller
     }
 
     /** Show the edit schedule form. */
-    public function edit(Schedule $schedule): View
+    public function edit(Schedule $schedule): View|RedirectResponse
     {
         abort_unless(Gate::allows('update.schedules'), 403);
 
@@ -173,6 +182,12 @@ class ScheduleController extends Controller
             'startPeriodSlot',
             'endPeriodSlot',
         ]);
+
+        if ($schedule->scheduleVersion && $schedule->scheduleVersion->status !== 'draft') {
+            return redirect()
+                ->route('schedules.index', ['schedule_version_id' => $schedule->schedule_version_id])
+                ->withErrors(['schedule_version' => 'Jadwal hanya dapat diubah pada versi berstatus Draft.']);
+        }
 
         return view('schedules.edit', $this->formOptions() + [
             'schedule' => $schedule,
@@ -194,6 +209,12 @@ class ScheduleController extends Controller
             ]);
         }
 
+        if ($scheduleVersion->status !== 'draft') {
+            return back()->withErrors([
+                'schedule_version' => 'Jadwal hanya dapat diubah pada versi berstatus Draft.',
+            ]);
+        }
+
         $validated = $request->validate($this->scheduleRules());
         $data = $this->buildPayload($scheduleVersion, $validated, $schedule);
         $schedule->update($data);
@@ -207,6 +228,14 @@ class ScheduleController extends Controller
     public function destroy(Schedule $schedule): RedirectResponse
     {
         abort_unless(Gate::allows('delete.schedules'), 403);
+
+        $schedule->load('scheduleVersion');
+
+        if ($schedule->scheduleVersion && $schedule->scheduleVersion->status !== 'draft') {
+            return back()->withErrors([
+                'schedule_version' => 'Jadwal hanya dapat dihapus pada versi berstatus Draft.',
+            ]);
+        }
 
         $scheduleVersionId = $schedule->schedule_version_id;
         $schedule->delete();

@@ -26,9 +26,11 @@
             @can('view.schedules')
                 <a href="{{ route('schedules.conflicts', $selectedVersionId ? ['schedule_version_id' => $selectedVersionId] : []) }}" class="btn btn-outline-info btn-sm">Validasi Konflik</a>
             @endcan
-            @can('create.schedules')
-                <a href="{{ route('schedules.create', $selectedVersionId ? ['schedule_version_id' => $selectedVersionId] : []) }}" class="btn btn-primary btn-sm">Tambah Jadwal</a>
-            @endcan
+            @if (! $selectedVersion || $selectedVersion->status === 'draft')
+                @can('create.schedules')
+                    <a href="{{ route('schedules.create', $selectedVersionId ? ['schedule_version_id' => $selectedVersionId] : []) }}" class="btn btn-primary btn-sm">Tambah Jadwal</a>
+                @endcan
+            @endif
         </div>
     </div>
     <div class="card-body border-bottom">
@@ -101,6 +103,13 @@
                     <a href="{{ route('schedule-configs.show', $selectedVersion->schedule_config_id) }}" class="btn btn-sm btn-outline-secondary ms-auto">Detail Versi</a>
                 @endcan
             </div>
+            @if ($selectedVersion->status !== 'draft')
+                <div class="alert alert-info mt-2 mb-0 py-2 small">
+                    Versi berstatus
+                    <span class="badge text-bg-info">{{ \App\Models\ScheduleVersion::STATUS_LABELS[$selectedVersion->status] ?? ucfirst($selectedVersion->status) }}</span>
+                    bersifat hanya-baca. Hanya versi berstatus Draft yang dapat diubah.
+                </div>
+            @endif
         </div>
     @endif
     <div class="card-body">
@@ -150,18 +159,20 @@
                                                         {{ \App\Models\Schedule::STATUS_LABELS[$schedule->status] ?? ucfirst($schedule->status) }}
                                                     </span>
                                                 </div>
-                                                <div class="d-flex gap-1 mt-2">
-                                                    @can('update.schedules')
-                                                        <a href="{{ route('schedules.edit', $schedule) }}" class="btn btn-outline-primary btn-sm py-0 px-1">Ubah</a>
-                                                    @endcan
-                                                    @can('delete.schedules')
-                                                        <form method="POST" action="{{ route('schedules.destroy', $schedule) }}" class="d-inline" onsubmit="return confirm('Hapus entri jadwal mingguan ini?')">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-1">Hapus</button>
-                                                        </form>
-                                                    @endcan
-                                                </div>
+                                                @if ($selectedVersion->status === 'draft' && $schedule->status === 'draft')
+                                                    <div class="d-flex gap-1 mt-2">
+                                                        @can('update.schedules')
+                                                            <a href="{{ route('schedules.edit', $schedule) }}" class="btn btn-outline-primary btn-sm py-0 px-1">Ubah</a>
+                                                        @endcan
+                                                        @can('delete.schedules')
+                                                            <form method="POST" action="{{ route('schedules.destroy', $schedule) }}" class="d-inline" onsubmit="return confirm('Hapus entri jadwal mingguan ini?')">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-1">Hapus</button>
+                                                            </form>
+                                                        @endcan
+                                                    </div>
+                                                @endif
                                             </div>
                                         @endforeach
                                     </td>

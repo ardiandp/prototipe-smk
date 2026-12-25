@@ -224,6 +224,30 @@ Pengujian:
 - `php artisan route:list --path=schedules --except-vendor` -> 7 route (`schedules.index/store/conflicts/create/update/destroy/edit`).
 - `vendor/bin/pint --dirty --format agent` lolos.
 
+## P1-019 - Schedule publication (DONE)
+
+Deliverable: alur review/publish/archive versi jadwal.
+Acceptance: draft tidak valid tidak dapat dipublikasikan; aksi publish diaudit.
+
+Perubahan:
+- Migration `audit_logs` (`user_id` nullable FK, `action`, `entity_type`, `entity_id`, `old_values`/`new_values` JSON, `ip_address`, `user_agent`, `created_at`, indeks entity dan action), model `AuditLog` (cast array, scope `action()`/`forEntity()`), factory `AuditLogFactory`, dan service `AuditLogger` sebagai pencatat audit reusable.
+- `SchedulePublicationService`: validasi publikasi (versi wajib memiliki entri; validasi slot aktif bertipe pelajaran, rentang slot, kapasitas ruang, kelas/ruang aktif, ketersediaan guru, penugasan guru aktif dan sesuai periode, konsistensi data entri, serta bentrok guru/kelas/ruang via `ScheduleValidator`), submit review, kembalikan ke draft, publish, archive, dan daftar kelas terdampak. Semua transisi status berjalan dalam transaksi DB dan menulis audit log.
+- `ScheduleVersionController`: aksi `submitReview`, `returnToDraft`, `publishConfirm`, `publish`, `archive`; edit/update/hapus versi dibatasi hanya untuk status Draft; halaman konfirmasi publikasi menampilkan versi, konfigurasi, jumlah entri, kelas terdampak, hasil validasi, dan versi publikasi sebelumnya yang akan otomatis diarsipkan.
+- Publish hanya untuk versi Review yang valid; publish otomatis mengarsipkan versi Published sebelumnya beserta entri jadwalnya; `published_by`/`published_at` terisi; entri jadwal berubah ke Published. Publish dan archive tercatat di `audit_logs` dengan old/new values, user, IP, dan user agent.
+- `ScheduleController`: entri jadwal pada versi Published/Archived tidak dapat ditambah, diubah, atau dihapus; form tambah hanya menawarkan versi Draft; halaman jadwal mingguan menampilkan badge status dan pemberitahuan hanya-baca. `ScheduleValidator::validateSchedule` menerima opsi `$checkOverlaps` agar validasi publikasi dapat menggabungkan pemeriksaan bentrok lewat `detectConflicts`.
+- Permission `review.schedule-versions`, `publish.schedule-versions`, `archive.schedule-versions` terdaftar di `RolePermissionSeeder` dan `AppServiceProvider` (admin penuh; principal/curriculum/teacher/homeroom_teacher ditolak).
+- Route workflow `schedule-versions.submit-review`, `return-to-draft`, `publish-confirm`, `publish`, `archive`.
+- View `schedule_configs.show` (status visual draft/review/published/archived, validasi, kelas terdampak, publisher/waktu publish, aksi workflow) serta `schedule_versions._actions` dan `schedule_versions.publish`; `schedule_versions.index` memakai aksi workflow; `schedules.index` membedakan data draft dan hanya-baca.
+- `ScheduleSeeder` deterministik menghasilkan 1 versi Published valid (12 entri published) dan 1 versi Draft yang sengaja bentrok (2 entri duplikat) yang tetap unpublished; `ManualScheduleTest` disesuaikan.
+
+Pengujian:
+- `php artisan test --compact --filter='SchedulePublicationTest'` -> 11 tests / 240 assertions, lolos.
+- `php artisan test --compact --filter='SchedulePublicationTest|ScheduleVersionTest|ManualScheduleTest|RbacNavigationTest'` -> 41 tests / 815 assertions, lolos.
+- Full suite: `php artisan test --compact` -> 263 tests / 2832 assertions, lolos (mencakup perubahan working tree lain yang belum di-commit).
+- `php artisan migrate:fresh --seed` SQLite berhasil; 1 versi publikasi valid dan 1 draft bentrok ter-seed.
+- `php artisan route:list --path=schedule-versions --except-vendor` -> 11 route.
+- `vendor/bin/pint --dirty --format agent` lolos.
+
 ## Langkah Selanjutnya
-- Lanjut P1-019 - Schedule publication sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
+- Lanjut P1-020 - Schedule occurrence generator sesuai `07_PHASE_1_TASK_BREAKDOWN.md`.
 - Tetap gunakan RBAC & validasi sejak awal, factory/seeder dummy, dan pengujian untuk setiap task.

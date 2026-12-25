@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ScheduleConfig;
 use App\Models\ScheduleVersion;
+use App\Services\SchedulePublicationService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,6 +14,8 @@ use Illuminate\View\View;
 
 class ScheduleVersionController extends Controller
 {
+    public function __construct(private readonly SchedulePublicationService $publicationService) {}
+
     /** Display a searchable, filterable list of schedule versions. */
     public function index(Request $request): View
     {
@@ -24,6 +27,7 @@ class ScheduleVersionController extends Controller
 
         $scheduleVersions = ScheduleVersion::query()
             ->with(['scheduleConfig.academicYear', 'scheduleConfig.semester', 'creator'])
+            ->withCount('schedules as schedule_count')
             ->when($search !== '', function ($query) use ($search): void {
                 $query->whereHas('scheduleConfig', function ($query) use ($search): void {
                     $query->where('name', 'like', "%{$search}%")
@@ -83,9 +87,14 @@ class ScheduleVersionController extends Controller
     }
 
     /** Show the edit form. */
-    public function edit(ScheduleVersion $scheduleVersion): View
+    public function edit(ScheduleVersion $scheduleVersion): View|RedirectResponse
     {
         abort_unless(Gate::allows('update.schedule-versions'), 403);
+
+        if ($scheduleVersion->status !== 'draft') {
+            return redirect()->route('schedule-configs.show', $scheduleVersion->schedule_config_id)
+                ->withErrors(['schedule_version' => 'Hanya versi berstatus Draft yang dapat diubah.']);
+        }
 
         $scheduleVersion->load('scheduleConfig.academicYear', 'scheduleConfig.semester');
 
@@ -98,6 +107,12 @@ class ScheduleVersionController extends Controller
     public function update(Request $request, ScheduleVersion $scheduleVersion): RedirectResponse
     {
         abort_unless(Gate::allows('update.schedule-versions'), 403);
+
+        if ($scheduleVersion->status !== 'draft') {
+            return back()->withErrors([
+                'schedule_version' => 'Hanya versi berstatus Draft yang dapat diubah.',
+            ]);
+        }
 
         $validated = $this->validateVersion($request, $scheduleVersion);
         $data = ['version_number' => $validated['version_number']];
@@ -117,6 +132,12 @@ class ScheduleVersionController extends Controller
     {
         abort_unless(Gate::allows('delete.schedule-versions'), 403);
 
+        if ($scheduleVersion->status !== 'draft') {
+            return back()->withErrors([
+                'schedule_version' => 'Hanya versi berstatus Draft yang dapat dihapus.',
+            ]);
+        }
+
         if ($scheduleVersion->schedules()->exists()) {
             return back()->withErrors([
                 'schedule_version' => 'Versi jadwal masih memiliki jadwal mingguan dan tidak dapat dihapus. Hapus entri jadwal terlebih dahulu.',
@@ -128,6 +149,83 @@ class ScheduleVersionController extends Controller
 
         return redirect()->route('schedule-configs.show', $scheduleConfigId)
             ->with('success', 'Versi jadwal berhasil dihapus.');
+    }
+
+    /** Submit a draft schedule version for review. */
+    public function submitReview(Request $request, ScheduleVersion $scheduleVersion): RedirectResponse
+    {
+        abort_unless(Gate::allows('review.schedule-versions'), 403);
+
+        $this->publicationService->submitForReview($scheduleVersion, $request->user(), $request);
+
+        return redirect()->route('schedule-configs.show', $scheduleVersion->schedule_config_id)
+            ->with('success', 'Versi v'.$scheduleVersion->version_number.' berhasil diajukan untuk review.');
+    }
+
+    /** Return a reviewed version back to draft. */
+    public function returnToDraft(Request $request, ScheduleVersion $scheduleVersion): RedirectResponse
+    {
+        abort_unless(Gate::allows('review.schedule-versions'), 403);
+
+        $this->publicationService->returnToDraft($scheduleVersion, $request->user(), $request);
+
+        return redirect()->route('schedule-configs.show', $scheduleVersion->schedule_config_id)
+            ->with('success', 'Versi v'.$scheduleVersion->version_number.' dikembalikan ke status Draft.');
+    }
+
+    /** Show the publish confirmation page with version details and affected classes. */
+    public function publishConfirm(ScheduleVersion $scheduleVersion): View|RedirectResponse
+    {
+        abort_unless(Gate::allows('publish.schedule-versions'), 403);
+
+        if ($scheduleVersion->status !== 'review') {
+            return redirect()->route('schedule-configs.show', $scheduleVersion->schedule_config_id)
+                ->withErrors(['status' => 'Hanya versi berstatus Review yang dapat dipublikasikan. Ajukan versi ke review terlebih dahulu.']);
+        }
+
+        $scheduleVersion->load([
+            'scheduleConfig.academicYear',
+            'scheduleConfig.semester',
+            'creator',
+            'publisher',
+            'schedules.schoolClass',
+            'schedules.subject',
+            'schedules.teacher',
+            'schedules.startPeriodSlot',
+            'schedules.endPeriodSlot',
+        ]);
+
+        $publicationErrors = $this->publicationService->publicationErrors($scheduleVersion);
+        $affectedClasses = $this->publicationService->affectedClasses($scheduleVersion);
+
+        return view('schedule_versions.publish', [
+            'scheduleVersion' => $scheduleVersion,
+            'publicationErrors' => $publicationErrors,
+            'affectedClasses' => $affectedClasses,
+            'scheduleCount' => $scheduleVersion->schedules->count(),
+        ]);
+    }
+
+    /** Publish a reviewed and valid schedule version. */
+    public function publish(Request $request, ScheduleVersion $scheduleVersion): RedirectResponse
+    {
+        abort_unless(Gate::allows('publish.schedule-versions'), 403);
+
+        $this->publicationService->publish($scheduleVersion, $request->user(), $request);
+
+        return redirect()->route('schedule-configs.show', $scheduleVersion->schedule_config_id)
+            ->with('success', 'Versi v'.$scheduleVersion->version_number.' berhasil dipublikasikan.');
+    }
+
+    /** Archive a published schedule version. */
+    public function archive(Request $request, ScheduleVersion $scheduleVersion): RedirectResponse
+    {
+        abort_unless(Gate::allows('archive.schedule-versions'), 403);
+
+        $this->publicationService->archive($scheduleVersion, $request->user(), $request);
+
+        return redirect()->route('schedule-configs.show', $scheduleVersion->schedule_config_id)
+            ->with('success', 'Versi v'.$scheduleVersion->version_number.' berhasil diarsipkan.');
     }
 
     /**

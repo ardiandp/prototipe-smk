@@ -10,7 +10,7 @@
 - [x] Task 0.4 baseline tests and Git completed (`docs/GIT_BASELINE.md`).
 - [x] Task 0.5 Livewire integration completed (`docs/LIVEWIRE_INTEGRATION.md`).
 - [x] Phase 0 audit completed.
-- [x] Phase 1 implementation started (P1-003/P1-004 completed; P1-005 committed `17f8a70`; P1-006 committed `9106687`; P1-007 committed `e0603c8`; P1-008/P1-009/P1-010/P1-011/P1-012/P1-013/P1-014/P1-015/P1-016/P1-017 selesai dan di-commit per task).
+- [x] Phase 1 implementation started (P1-003/P1-004 completed; P1-005 committed `17f8a70`; P1-006 committed `9106687`; P1-007 committed `e0603c8`; P1-015 melalui P1-017 selesai dan di-commit per task; P1-018 selesai; P1-019 selesai).
 - [ ] Phase 1 acceptance passed.
 - [ ] Phase 2 implementation started.
 - [ ] Phase 2 acceptance passed.
@@ -19,10 +19,10 @@
 - [ ] Phase 4 readiness passed.
 
 ## Current active phase
-Phase 1 - Academic Foundation (P1-017 selesai; siap lanjut P1-018 setelah commit).
+Phase 1 - Academic Foundation (P1-019 selesai; siap lanjut P1-020).
 
 ## Current active task
-P1-017 - Schedule version selesai; berikutnya P1-018 - Manual schedule editor.
+P1-019 - Schedule publication selesai; berikutnya P1-020 - Schedule occurrence generator.
 
 ## Decision log
 | Decision | Value |
@@ -63,6 +63,8 @@ P1-017 - Schedule version selesai; berikutnya P1-018 - Manual schedule editor.
 | 2026-12-24 | P1-015 - Timetable configuration | CRUD hari sekolah dan slot jam pelajaran, validasi rentang waktu, penolakan overlap dan duplikat, filter/pencarian, permission dan sidebar Penjadwalan, factory/seeder 5 hari dan 13 slot | `php artisan test --filter='TimetableConfigurationTest'`: 15 passed, 325 assertions; full suite 216 passed, 1918 assertions | P1-015 (lihat `git log`) |
 | 2026-12-24 | P1-016 - Teacher availability | CRUD ketersediaan guru per hari/slot, validasi FK dan duplikat, `ScheduleValidator` yang menghormati slot tidak tersedia, proteksi hapus slot, permission dan menu Penjadwalan, factory/seeder 2 data tidak tersedia | `php artisan test --filter='TeacherAvailabilityTest'`: 11 passed, 177 assertions; full suite 227 passed, 2098 assertions (termasuk perubahan working tree lain) | P1-016 (lihat `git log`) |
 | 2026-12-24 | P1-017 - Schedule version | CRUD konfigurasi jadwal per tahun ajaran/semester dengan draft versi otomatis, CRUD versi draft dengan nomor unik per konfigurasi (validasi + unique constraint), status draft/review/published/archived, proteksi hapus konfigurasi berversi, permission dan menu Versi dan Publikasi di sidebar Penjadwalan, factory/seeder 1 konfigurasi + 1 versi draft | `php artisan test --filter='ScheduleVersionTest'`: 9 passed, 223 assertions; `ScheduleVersionTest\|RbacNavigationTest`: 14 passed, 307 assertions; full suite 236 passed, 2324 assertions (termasuk perubahan working tree lain) | P1-017 (lihat `git log`) |
+| 2026-12-24 | P1-018 - Manual schedule editor | Grid jadwal mingguan per hari/slot dengan filter dan pencarian, CRUD entri jadwal dari penugasan guru, validasi slot/rentang/kapasitas/ketersediaan/bentrok guru-kelas-ruang, halaman validasi konflik, proteksi hapus master tereferensi, permission dan menu Jadwal Mingguan/Validasi Konflik, factory/seeder 12 entri draft | `php artisan test --filter='ManualScheduleTest'`: 16 passed, 256 assertions; full suite 252 passed, 2586 assertions | `0efa4d5` |
+| 2026-12-24 | P1-019 - Schedule publication | Alur review/publish/archive versi jadwal dalam transaksi, validasi publikasi (entri, slot, kapasitas, ketersediaan, penugasan, bentrok), konfirmasi publikasi dengan versi dan kelas terdampak, auto-archive versi published sebelumnya, kunci edit/hapus versi & entri published/archived, `audit_logs` + `AuditLogger`, permission review/publish/archive, seeder 1 versi valid published + 1 draft bentrok | `php artisan test --compact --filter='SchedulePublicationTest'`: 11 passed, 240 assertions; related suite 41 passed, 815 assertions; full suite 263 passed, 2832 assertions | P1-019 (lihat `git log`) |
 
 ## Known issues
 - Livewire sudah terpasang (`livewire/livewire` v4.4.10) dan terhubung ke layout AdminLTE.

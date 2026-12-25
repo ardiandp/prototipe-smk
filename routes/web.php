@@ -99,6 +99,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('teacher-availabilities', TeacherAvailabilityController::class)->except(['show']);
     Route::resource('schedule-configs', ScheduleConfigController::class);
     Route::resource('schedule-versions', ScheduleVersionController::class)->except(['show']);
+    Route::post('/schedule-versions/{scheduleVersion}/submit-review', [ScheduleVersionController::class, 'submitReview'])->name('schedule-versions.submit-review');
+    Route::post('/schedule-versions/{scheduleVersion}/return-to-draft', [ScheduleVersionController::class, 'returnToDraft'])->name('schedule-versions.return-to-draft');
+    Route::get('/schedule-versions/{scheduleVersion}/publish-confirm', [ScheduleVersionController::class, 'publishConfirm'])->name('schedule-versions.publish-confirm');
+    Route::post('/schedule-versions/{scheduleVersion}/publish', [ScheduleVersionController::class, 'publish'])->name('schedule-versions.publish');
+    Route::post('/schedule-versions/{scheduleVersion}/archive', [ScheduleVersionController::class, 'archive'])->name('schedule-versions.archive');
     Route::get('/schedules/conflicts', [ScheduleController::class, 'conflicts'])->name('schedules.conflicts');
     Route::resource('schedules', ScheduleController::class)->except(['show']);
 });

@@ -15,6 +15,7 @@ use App\Models\Teacher;
 use App\Models\TeacherAssignment;
 use App\Models\TeacherAvailability;
 use App\Models\User;
+use App\Services\SchedulePublicationService;
 use App\Services\ScheduleValidator;
 use Database\Seeders\PeriodSlotSeeder;
 use Database\Seeders\RolePermissionSeeder;
@@ -858,17 +859,33 @@ class ManualScheduleTest extends TestCase
             ->assertDontSee('Mapel Filter Dua');
     }
 
-    public function test_schedule_seeder_creates_conflict_free_draft_entries(): void
+    public function test_schedule_seeder_creates_published_valid_and_conflicting_draft_entries(): void
     {
         $this->seed();
 
-        $this->assertGreaterThan(0, Schedule::query()->count());
-        $this->assertSame(0, Schedule::query()->where('status', '!=', 'draft')->count());
-
-        $version = ScheduleVersion::query()
+        $publishedVersion = ScheduleVersion::query()
+            ->where('status', 'published')
+            ->whereHas('schedules')
+            ->firstOrFail();
+        $draftVersion = ScheduleVersion::query()
+            ->where('status', 'draft')
             ->whereHas('schedules')
             ->firstOrFail();
 
-        $this->assertSame([], app(ScheduleValidator::class)->detectConflicts($version->id));
+        $this->assertGreaterThan(0, $publishedVersion->schedules()->count());
+        $this->assertSame(0, $publishedVersion->schedules()->where('status', '!=', 'published')->count());
+        $this->assertSame([], app(ScheduleValidator::class)->detectConflicts($publishedVersion->id));
+        $this->assertSame([], app(SchedulePublicationService::class)->publicationErrors($publishedVersion));
+
+        $this->assertGreaterThan(0, $draftVersion->schedules()->count());
+        $this->assertSame(0, $draftVersion->schedules()->where('status', '!=', 'draft')->count());
+        $this->assertNotSame([], app(ScheduleValidator::class)->detectConflicts($draftVersion->id));
+        $this->assertNotSame([], app(SchedulePublicationService::class)->publicationErrors($draftVersion));
+        $this->assertDatabaseHas('schedule_versions', [
+            'id' => $draftVersion->id,
+            'status' => 'draft',
+            'published_by' => null,
+            'published_at' => null,
+        ]);
     }
 }

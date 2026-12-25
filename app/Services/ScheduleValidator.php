@@ -73,7 +73,7 @@ class ScheduleValidator
      * @param  array<string, mixed>  $data
      * @return array<string, string>
      */
-    public function validateSchedule(array $data, ?Schedule $ignore = null): array
+    public function validateSchedule(array $data, ?Schedule $ignore = null, bool $checkOverlaps = true): array
     {
         $errors = [];
 
@@ -151,8 +151,10 @@ class ScheduleValidator
             }
         }
 
-        $conflictErrors = $this->overlapErrors($data, $startSlot, $endSlot, $ignore);
-        $errors += $conflictErrors;
+        if ($checkOverlaps) {
+            $conflictErrors = $this->overlapErrors($data, $startSlot, $endSlot, $ignore);
+            $errors += $conflictErrors;
+        }
 
         return $errors;
     }
